@@ -23,8 +23,7 @@ interface SePayWebhookPayload {
 }
 
 interface SePayConfig {
-  merchantId: string;
-  secretKey: string;
+  apiKey: string;
   accountNumber: string;
   bankCode: string;
   accountName: string;
@@ -54,40 +53,39 @@ const getWebhookBaseUrl = (): string => {
 };
 
 const getSePayConfig = (): SePayConfig => {
-  const merchantId = process.env.SEPAY_MERCHANT_ID?.trim() || '';
-  const secretKey =
-    process.env.SEPAY_SECRET_KEY?.trim() ||
-    process.env.SEPAY_API_KEY?.trim() ||
-    '';
+  const apiKey = process.env.SEPAY_API_KEY?.trim() || '';
+
   const accountNumber = process.env.SEPAY_ACCOUNT_NUMBER?.trim() || '';
+
   const bankCode = process.env.SEPAY_BANK_CODE?.trim() || '';
+
   const accountName = process.env.SEPAY_ACCOUNT_NAME?.trim() || '';
+
   const webhookBaseUrl = getWebhookBaseUrl();
 
-  if (!merchantId || !secretKey) {
+  if (!apiKey) {
     throw new AppError(
-      'SePay chưa được cấu hình đầy đủ. Vui lòng thiết lập SEPAY_MERCHANT_ID và SEPAY_SECRET_KEY trong .env',
+      'Thiếu SEPAY_API_KEY trong file .env',
       500
     );
   }
 
   if (!accountNumber || !bankCode || !accountName) {
     throw new AppError(
-      'SePay thiếu thông tin nhận tiền. Vui lòng thiết lập SEPAY_ACCOUNT_NUMBER, SEPAY_BANK_CODE, SEPAY_ACCOUNT_NAME trong .env',
+      'Thiếu thông tin tài khoản SePay trong .env',
       500
     );
   }
 
   if (!webhookBaseUrl) {
     throw new AppError(
-      'Chưa có PUBLIC_API_URL để nhận webhook SePay. Vui lòng cấu hình URL public cho backend trước khi bật SePay.',
+      'Thiếu PUBLIC_API_URL trong .env',
       500
     );
   }
 
   return {
-    merchantId,
-    secretKey,
+    apiKey,
     accountNumber,
     bankCode,
     accountName,
@@ -177,7 +175,7 @@ export class PaymentService {
       balanceBefore: user.virtualBalance,
       balanceAfter: user.virtualBalance,
       metadata: {
-        merchantId: sepayConfig.merchantId,
+        apiKey: sepayConfig.apiKey,
         transferCode,
         webhookUrl: sepayConfig.webhookUrl,
         qrCodeUrl: buildQrCodeUrl(sepayConfig, amount, transferCode),

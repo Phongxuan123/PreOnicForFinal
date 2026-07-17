@@ -44,7 +44,7 @@ const toUiProduct = (p) => ({
   totalQuantity: p.totalQuantity || 0,
   rating: p.rating || 4.5,
   reviewCount: p.reviewCount || 0,
-  image: resolveImageUrl(p.image) || "/images/products/default.jpg",
+  image: resolveImageUrl(p.image) || "/images/products/ca-phe.jpg",
   badge: p.badge || null,
 });
 
@@ -215,7 +215,7 @@ const AllProducts = () => {
                   }}
                 >
                   <div className="ap-card-img">
-                    <img src={product.image} alt={product.name} />
+                    <img src={product.image} alt={product.name} onError={(e) => { e.target.src = "/images/products/ca-phe.jpg"; }} />
                     {product.badge && <span className="ap-badge">{product.badge}</span>}
                     <span className="ap-region-badge" style={{ background: rgn.color }}>{rgn.label}</span>
                   </div>
@@ -228,7 +228,7 @@ const AllProducts = () => {
                     </div>
                     <div className="ap-card-meta">
                       <span className="ap-card-rating"><FiStar size={12} style={{ marginRight: 2, verticalAlign: 'middle' }} />{product.rating} ({product.reviewCount})</span>
-                      <span className="ap-card-remaining">Còn {product.remaining.toLocaleString()}{product.unit}</span>
+                      <span className="ap-card-remaining">Còn {product.remaining.toLocaleString("vi-VN")}{product.unit}</span>
                     </div>
                     <div className="ap-card-progress">
                       <div className="ap-pbar">

@@ -32,6 +32,23 @@ const PAYMENT_LABELS = {
 
 const UNIT_LABELS = { tan: "Tấn", ta: "Tạ", kg: "kg", thung: "Thùng" };
 
+// Ghép địa chỉ từ các mảnh rời (address, ward, district, province) — bỏ phần trống.
+const joinAddress = (u) =>
+  [u?.address, u?.ward, u?.district, u?.province].filter(Boolean).join(", ");
+
+// Gom thông tin một bên từ user đã populate; trả về null nếu không có gì để hiện.
+const partyInfo = (u) => {
+  if (!u || typeof u !== "object") return null;
+  return {
+    phone: u.phone || "",
+    email: u.email || "",
+    address: joinAddress(u),
+    farmName: u.farmName || "",
+    farmSize: u.farmSize || null,
+    companyName: u.companyName || "",
+  };
+};
+
 // Chuẩn hóa contract để dùng chung dù dữ liệu đến từ enterprise (denormalized)
 // hay farmer (populated enterpriseId/productId).
 function normalize(c) {
@@ -60,6 +77,15 @@ function normalize(c) {
     signedByEnterprise: !!c.signedByEnterprise,
     cancelReason: c.cancelReason || c.cancellationReason,
     createdAt: c.createdAt,
+    signedAt: c.signedAt,
+    // Thông tin chi tiết hai bên (chỉ có khi BE populate ở getById).
+    farmer: partyInfo(c.farmerId),
+    enterprise: partyInfo(c.enterpriseId),
+    // Các field đã có sẵn trong model nhưng trước đây không được hiển thị.
+    farmLocation: c.farmLocation || null,
+    riskSharingTerms: c.riskSharingTerms || "",
+    insuranceFarmer: c.insuranceFarmer || null,
+    insuranceEnterprise: c.insuranceEnterprise || null,
   };
 }
 
@@ -191,17 +217,45 @@ export default function ContractDetailView({
               <p className="cdv-doc-date">Ngày lập: {formatDate(c.createdAt) || "—"}</p>
             </div>
 
+            <section className="cdv-doc-section cdv-legal-basis">
+              <p><em>Căn cứ Bộ luật Dân sự số 91/2015/QH13;</em></p>
+              <p><em>Căn cứ Luật Thương mại số 36/2005/QH11;</em></p>
+              <p><em>Căn cứ Nghị định số 98/2018/NĐ-CP về chính sách khuyến khích phát triển
+                hợp tác, liên kết trong sản xuất và tiêu thụ sản phẩm nông nghiệp;</em></p>
+              <p><em>Căn cứ nhu cầu và khả năng của hai bên,</em></p>
+              <p className="cdv-legal-lead">
+                Hôm nay, ngày {formatDate(c.createdAt) || "…"}, hai bên gồm:
+              </p>
+            </section>
+
             <section className="cdv-doc-section">
               <h4>1. CÁC BÊN THAM GIA</h4>
               <div className="cdv-parties">
                 <div className="cdv-party">
                   <span className="cdv-party-role">Bên bán (Nông dân)</span>
                   <span className="cdv-party-name">{c.farmerName}</span>
+                  {c.farmer && (
+                    <div className="cdv-party-meta">
+                      {c.farmer.farmName && <div><span>Nông trại:</span> {c.farmer.farmName}</div>}
+                      {c.farmer.farmSize != null && <div><span>Diện tích canh tác:</span> {c.farmer.farmSize} ha</div>}
+                      {c.farmer.phone && <div><span>Điện thoại:</span> {c.farmer.phone}</div>}
+                      {c.farmer.address && <div><span>Địa chỉ:</span> {c.farmer.address}</div>}
+                      {c.farmer.email && <div><span>Email:</span> {c.farmer.email}</div>}
+                    </div>
+                  )}
                 </div>
                 <div className="cdv-party-div">—</div>
                 <div className="cdv-party">
                   <span className="cdv-party-role">Bên mua (Doanh nghiệp)</span>
-                  <span className="cdv-party-name">{c.enterpriseName}</span>
+                  <span className="cdv-party-name">{c.enterprise?.companyName || c.enterpriseName}</span>
+                  {c.enterprise && (
+                    <div className="cdv-party-meta">
+                      {c.enterprise.companyName && <div><span>Người đại diện:</span> {c.enterpriseName}</div>}
+                      {c.enterprise.phone && <div><span>Điện thoại:</span> {c.enterprise.phone}</div>}
+                      {c.enterprise.address && <div><span>Địa chỉ:</span> {c.enterprise.address}</div>}
+                      {c.enterprise.email && <div><span>Email:</span> {c.enterprise.email}</div>}
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -212,6 +266,12 @@ export default function ContractDetailView({
                 <div className="cdv-row"><span>Sản phẩm</span><strong>{c.productName}</strong></div>
                 <div className="cdv-row"><span>Số lượng</span><strong>{c.quantity} {c.unitLabel}</strong></div>
                 <div className="cdv-row"><span>Đơn giá</span><strong>{formatMoney(c.pricePerUnit)} / {c.unitLabel}</strong></div>
+                {(c.farmLocation?.province || c.farmLocation?.district) && (
+                  <div className="cdv-row">
+                    <span>Nơi sản xuất</span>
+                    <strong>{[c.farmLocation.district, c.farmLocation.province].filter(Boolean).join(", ")}</strong>
+                  </div>
+                )}
                 {c.notes && <div className="cdv-row"><span>Ghi chú</span><strong>{c.notes}</strong></div>}
               </div>
             </section>
@@ -226,12 +286,113 @@ export default function ContractDetailView({
                 )}
                 <div className="cdv-row cdv-row-muted"><span>Phí {COMPANY.NAME} ({c.commissionRate}%)</span><strong>{formatMoney(c.commission)}</strong></div>
               </div>
+
+              <div className="cdv-clause">
+                <h5>3.2. Bảo đảm thanh toán qua ký quỹ</h5>
+                <p>
+                  Bên mua ký quỹ <strong>{formatMoney(c.depositAmount)}</strong>
+                  {c.depositPercentage != null && ` (${c.depositPercentage}% giá trị hợp đồng)`} vào
+                  tài khoản trung gian do {COMPANY.NAME} quản lý trước khi hợp đồng có hiệu lực.
+                  Khoản tiền này được phong tỏa, không bên nào được tự ý sử dụng.
+                </p>
+                <p>
+                  Tiền được giải ngân cho Bên bán khi hai bên xác nhận hoàn tất giao nhận theo
+                  hình thức <strong>{PAYMENT_LABELS[c.paymentTerms] || c.paymentTerms || "thỏa thuận"}</strong>.
+                  Trường hợp phát sinh tranh chấp, khoản ký quỹ tiếp tục được phong tỏa cho đến khi
+                  tranh chấp được giải quyết xong.
+                </p>
+                <p>
+                  {COMPANY.NAME} giữ vai trò trung gian bảo đảm, hưởng phí dịch vụ{" "}
+                  <strong>{formatMoney(c.commission)}</strong> ({c.commissionRate}% giá trị hợp đồng).
+                </p>
+              </div>
             </section>
 
             <section className="cdv-doc-section">
               <h4>4. THỜI GIAN GIAO HÀNG</h4>
               <div className="cdv-table">
                 <div className="cdv-row"><span>Ngày giao</span><strong>{formatDate(c.deliveryDate) || "—"}</strong></div>
+              </div>
+            </section>
+
+            <section className="cdv-doc-section">
+              <h4>5. BẢO HIỂM &amp; CHIA SẺ RỦI RO</h4>
+              {(c.insuranceFarmer?.insuranceCompany || c.insuranceEnterprise?.insuranceCompany) ? (
+                <div className="cdv-table">
+                  {[
+                    ["Bảo hiểm Bên bán", c.insuranceFarmer],
+                    ["Bảo hiểm Bên mua", c.insuranceEnterprise],
+                  ].map(([label, ins]) =>
+                    ins?.insuranceCompany ? (
+                      <div key={label} className="cdv-row">
+                        <span>{label}</span>
+                        <strong>
+                          {ins.insuranceCompany}
+                          {ins.policyNumber && ` — Số đơn: ${ins.policyNumber}`}
+                          {ins.insuredValue != null && ` — Giá trị: ${formatMoney(ins.insuredValue)}`}
+                        </strong>
+                      </div>
+                    ) : null
+                  )}
+                </div>
+              ) : (
+                <p className="cdv-clause-note">Hai bên không đăng ký bảo hiểm nông nghiệp cho hợp đồng này.</p>
+              )}
+
+              <div className="cdv-clause">
+                <h5>5.2. Chia sẻ rủi ro</h5>
+                {c.riskSharingTerms ? (
+                  <p>{c.riskSharingTerms}</p>
+                ) : (
+                  <p>
+                    Hai bên không có thỏa thuận riêng về chia sẻ rủi ro. Các rủi ro phát sinh được
+                    xử lý theo quy định pháp luật và điều khoản bất khả kháng tại Mục 6.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <section className="cdv-doc-section">
+              <h4>6. VI PHẠM, BẤT KHẢ KHÁNG &amp; TRANH CHẤP</h4>
+              <div className="cdv-clause">
+                <h5>6.1. Vi phạm hợp đồng</h5>
+                <p>
+                  Bên vi phạm nghĩa vụ phải bồi thường thiệt hại thực tế phát sinh cho bên bị vi phạm
+                  theo quy định của Bộ luật Dân sự 2015. Trường hợp Bên bán không giao hàng đúng số
+                  lượng, chất lượng hoặc thời hạn đã cam kết, Bên mua có quyền từ chối nhận hàng và
+                  yêu cầu hoàn trả khoản ký quỹ.
+                </p>
+                <h5>6.2. Bất khả kháng</h5>
+                <p>
+                  Các bên được miễn trách nhiệm trong trường hợp bất khả kháng gồm: thiên tai, bão lũ,
+                  hạn hán, dịch bệnh trên cây trồng, hỏa hoạn, hoặc thay đổi chính sách pháp luật làm
+                  cho việc thực hiện hợp đồng không thể tiến hành. Bên gặp sự kiện bất khả kháng phải
+                  thông báo cho bên còn lại trong vòng 07 ngày kể từ khi sự kiện xảy ra.
+                </p>
+                <h5>6.3. Giải quyết tranh chấp</h5>
+                <p>
+                  Mọi tranh chấp phát sinh trước hết được giải quyết thông qua thương lượng giữa hai bên.
+                  Trường hợp không đạt được thỏa thuận, hai bên đồng ý đưa tranh chấp ra hòa giải thông
+                  qua nền tảng {COMPANY.NAME}. Nếu hòa giải không thành, tranh chấp sẽ được giải quyết
+                  tại Tòa án nhân dân có thẩm quyền theo quy định pháp luật Việt Nam.
+                </p>
+              </div>
+            </section>
+
+            <section className="cdv-doc-section">
+              <h4>7. HIỆU LỰC HỢP ĐỒNG</h4>
+              <div className="cdv-clause">
+                <p>
+                  Hợp đồng có hiệu lực kể từ thời điểm cả hai bên hoàn tất ký kết điện tử
+                  {c.signedAt ? <> (ngày <strong>{formatDate(c.signedAt)}</strong>)</> : null} và
+                  Bên mua hoàn tất ký quỹ theo Mục 3.2.
+                </p>
+                <p>
+                  Hợp đồng được lập dưới dạng văn bản điện tử, lưu trữ trên hệ thống {COMPANY.NAME}.
+                  Chữ ký điện tử của hai bên được xác thực qua tài khoản đã đăng ký và có giá trị pháp
+                  lý tương đương chữ ký tay theo quy định của pháp luật về giao dịch điện tử. Hai bên
+                  đều có quyền truy cập, tải về và sử dụng bản hợp đồng này làm căn cứ.
+                </p>
               </div>
             </section>
 

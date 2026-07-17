@@ -286,3 +286,20 @@ export const resendVerificationEmail = asyncHandler(
     });
   }
 );
+
+/**
+ * @desc    Resend email verification link by email (public, for logged-out users)
+ * @route   POST /api/v1/auth/resend-verification-public
+ * @access  Public
+ */
+export const resendVerificationEmailPublic = asyncHandler(
+  async (req: AuthRequest, res: Response, _next: NextFunction) => {
+    const result = await AuthService.resendVerificationByEmail(req.body?.email);
+
+    res.status(200).json({
+      success: true,
+      status: 'success',
+      message: result.message,
+    });
+  }
+);

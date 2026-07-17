@@ -32,7 +32,16 @@ const toUiProductDetail = (p) => ({
   totalQuantity: p.totalQuantity || 0,
   rating: p.rating || 4.5,
   reviewCount: p.reviewCount || 0,
-  image: resolveImageUrl(p.image) || "/images/products/default.jpg",
+  image: resolveImageUrl(p.image) || "/images/products/ca-phe.jpg",
+  // Gallery: ưu tiên mảng `images`; sản phẩm cũ chỉ có `image` thì fallback về 1 ảnh.
+  images: (() => {
+    const list = (Array.isArray(p.images) ? p.images : [])
+      .map(resolveImageUrl)
+      .filter(Boolean);
+    if (list.length > 0) return list;
+    const main = resolveImageUrl(p.image);
+    return main ? [main] : ["/images/products/ca-phe.jpg"];
+  })(),
   badge: p.badge || null,
   expectedDate: p.expectedDate || "Quanh năm",
   certifications: p.certifications || [],
@@ -53,6 +62,7 @@ const ProductDetail = () => {
   const toast = useToast();
   const { isLoggedIn, user } = useAuth();
   const [product, setProduct] = useState(null);
+  const [activeImage, setActiveImage] = useState(0);
   const [similar, setSimilar] = useState([]);
   const [quantity, setQuantity] = useState(1000);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
@@ -224,12 +234,37 @@ const ProductDetail = () => {
           {/* LEFT: IMAGE + INFO */}
           <div className="pd-left">
             <motion.div className="pd-image-wrap" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-              <img src={product.image} alt={product.name} />
+              <img
+                src={product.images[activeImage] || product.image}
+                alt={product.name}
+                onError={(e) => { e.target.src = "/images/products/ca-phe.jpg"; }}
+              />
               {product.badge && <span className="pd-badge">{product.badge}</span>}
               <span className="pd-region-tag" style={{ background: region.color }}>
                 {region.icon} {region.label}
               </span>
             </motion.div>
+
+            {/* GALLERY THUMBNAILS — chỉ hiện khi có nhiều hơn 1 ảnh */}
+            {product.images.length > 1 && (
+              <div className="pd-thumbs">
+                {product.images.map((src, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`pd-thumb ${i === activeImage ? "active" : ""}`}
+                    onClick={() => setActiveImage(i)}
+                    aria-label={`Xem ảnh ${i + 1}`}
+                  >
+                    <img
+                      src={src}
+                      alt={`${product.name} - ảnh ${i + 1}`}
+                      onError={(e) => { e.target.src = "/images/products/ca-phe.jpg"; }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* DESCRIPTION */}
             <div className="pd-description">
@@ -284,8 +319,8 @@ const ProductDetail = () => {
                   <div className="pd-progress-fill" style={{ width: `${committedPct}%` }} />
                 </div>
                 <div className="progress-stats">
-                  <span>• Còn lại: <strong>{product.remaining.toLocaleString()} {product.unit}</strong></span>
-                  <span>Tổng: {product.totalQuantity.toLocaleString()} {product.unit}</span>
+                  <span>• Còn lại: <strong>{product.remaining.toLocaleString("vi-VN")} {product.unit}</strong></span>
+                  <span>Tổng: {product.totalQuantity.toLocaleString("vi-VN")} {product.unit}</span>
                 </div>
               </div>
 
@@ -302,11 +337,11 @@ const ProductDetail = () => {
                   </div>
                   <div className="fpd-item">
                     <span className="fpd-label">Số lượng còn lại</span>
-                    <span className="fpd-val">{product.remaining.toLocaleString()} {product.unit}</span>
+                    <span className="fpd-val">{product.remaining.toLocaleString("vi-VN")} {product.unit}</span>
                   </div>
                   <div className="fpd-item">
                     <span className="fpd-label">Tổng sản lượng</span>
-                    <span className="fpd-val">{product.totalQuantity.toLocaleString()} {product.unit}</span>
+                    <span className="fpd-val">{product.totalQuantity.toLocaleString("vi-VN")} {product.unit}</span>
                   </div>
                   {isOwner && (
                     <div className="pd-owner-info-box">

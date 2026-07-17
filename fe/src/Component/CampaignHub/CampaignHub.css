@@ -1,0 +1,276 @@
+.ch-page {
+  min-height: 100vh;
+  background: #f6f8f5;
+}
+
+/* HERO */
+/* Ảnh bìa được set bằng inline style trong CampaignHub.jsx (dùng PUBLIC_URL để
+   trỏ tới fe/public/images/campaign-hero.jpg — tránh việc css-loader cố resolve
+   url() lúc build). Ở đây chỉ khai báo cách hiển thị nền + màu fallback. */
+.ch-hero {
+  background-color: #14532d;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 140px 20px 56px;
+  color: #fff;
+}
+.ch-hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.ch-breadcrumb {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+.ch-hero h1 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+.ch-hero-sub {
+  max-width: 640px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  opacity: 0.92;
+  margin-bottom: 22px;
+}
+.ch-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #15803d;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.ch-create-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+/* CONTAINER */
+.ch-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+}
+.ch-section { margin-bottom: 48px; }
+.ch-section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #14532d;
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 4px solid #22c55e;
+}
+
+/* GRID + CARD */
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+.ch-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(21, 128, 61, 0.08);
+  cursor: pointer;
+  border: 1px solid #eef2ec;
+  display: flex;
+  flex-direction: column;
+}
+.ch-card-banner {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+}
+.ch-card-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ch-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.chip-active { background: rgba(22, 163, 74, 0.92); }
+.chip-draft { background: rgba(100, 116, 139, 0.92); }
+.chip-done { background: rgba(37, 99, 235, 0.92); }
+.ch-card-del {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(239, 68, 68, 0.92);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.ch-card-del:hover { transform: scale(1.1); }
+.ch-card-body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
+.ch-card-farm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: #15803d;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.ch-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+.ch-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 14px;
+}
+.ch-card-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.ch-card-cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #15803d;
+  font-size: 0.9rem;
+}
+
+/* STATES */
+.ch-loading, .ch-empty {
+  text-align: center;
+  padding: 56px 20px;
+  color: #64748b;
+}
+.ch-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #d1fae5;
+  border-top-color: #15803d;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  animation: ch-spin 0.8s linear infinite;
+}
+@keyframes ch-spin { to { transform: rotate(360deg); } }
+.ch-empty .ch-create-btn {
+  margin-top: 16px;
+  background: #15803d;
+  color: #fff;
+}
+
+/* MODAL */
+.ch-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 20px;
+}
+.ch-modal {
+  background: #fff;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+.ch-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #eef2ec;
+}
+.ch-modal-head h3 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #14532d; }
+.ch-modal-head button {
+  background: none; border: none; cursor: pointer; color: #64748b;
+  display: flex; padding: 4px;
+}
+.ch-modal-body { padding: 20px 24px; }
+.ch-modal-hint {
+  font-size: 0.86rem;
+  color: #64748b;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+.ch-field { margin-bottom: 16px; display: flex; flex-direction: column; }
+.ch-field-row { display: flex; gap: 14px; }
+.ch-field-row .ch-field { flex: 1; }
+.ch-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+.ch-field input, .ch-field select, .ch-field textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ch-field input:focus, .ch-field select:focus, .ch-field textarea:focus {
+  border-color: #22c55e;
+}
+.ch-file-name { font-size: 0.8rem; color: #15803d; margin-top: 6px; }
+.ch-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 22px;
+}
+.ch-btn-ghost, .ch-btn-primary {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.ch-btn-ghost { background: #f1f5f9; color: #475569; }
+.ch-btn-primary { background: #15803d; color: #fff; }
+.ch-btn-primary:disabled, .ch-btn-ghost:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .ch-hero { padding-top: 110px; }
+  .ch-hero h1 { font-size: 1.8rem; }
+}

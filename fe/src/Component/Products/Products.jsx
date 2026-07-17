@@ -22,7 +22,7 @@ function Products() {
           progress: p.progress || 0,
           harvest: p.expectedDate ? `Tháng ${new Date(p.expectedDate).getMonth() + 1}/${new Date(p.expectedDate).getFullYear()}` : "Quanh năm",
           tag: (p.certifications && p.certifications[0]) || p.badge || "Nông sản",
-          image: resolveImageUrl(p.image) || "/images/products/default.jpg",
+          image: resolveImageUrl(p.image) || "/images/products/ca-phe.jpg",
         })));
       })
       .catch(() => {});
@@ -107,6 +107,7 @@ function Products() {
                         src={product.image}
                         alt={product.name}
                         className="product-img"
+                        onError={(e) => { e.target.src = "/images/products/ca-phe.jpg"; }}
                       />
                       <motion.span 
                         className="product-badge"

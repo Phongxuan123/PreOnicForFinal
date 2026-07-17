@@ -8,6 +8,7 @@ export interface CreateProductBody {
   location: string;
   farm: string;
   image: string;
+  images?: string[];
   priceMin: number;
   priceMax: number;
   unit?: string;
@@ -63,6 +64,7 @@ const PRODUCT_UPDATE_FIELDS: Array<keyof CreateProductBody> = [
   'location',
   'farm',
   'image',
+  'images',
   'priceMin',
   'priceMax',
   'unit',

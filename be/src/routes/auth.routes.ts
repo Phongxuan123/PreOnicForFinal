@@ -12,6 +12,7 @@ import {
   deactivateAccount,
   verifyEmail,
   resendVerificationEmail,
+  resendVerificationEmailPublic,
   googleLogin,
 } from '../controllers/auth.controller';
 import { protect } from '../middlewares/auth.middleware';
@@ -117,6 +118,13 @@ router.get('/verify-email/:token', verifyEmail);
  * @access  Private
  */
 router.post('/resend-verification', protect, resendVerificationEmail);
+
+/**
+ * @route   POST /api/v1/auth/resend-verification-public
+ * @desc    Resend verification link by email for logged-out users
+ * @access  Public (rate-limited)
+ */
+router.post('/resend-verification-public', passwordResetLimiter, resendVerificationEmailPublic);
 
 /**
  * @route   DELETE /api/v1/auth/deactivate

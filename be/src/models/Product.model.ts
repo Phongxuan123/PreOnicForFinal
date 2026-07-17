@@ -15,6 +15,7 @@ export interface IProduct extends Document {
   location: string;
   farm: string;
   image: string;
+  images: string[];
   priceMin: number;
   priceMax: number;
   unit: string;
@@ -88,8 +89,14 @@ const ProductSchema = new Schema<IProduct>(
       trim: true,
     },
     image: {
+      // Ảnh chính (ảnh đại diện) — giữ lại để tương thích sản phẩm cũ.
       type: String,
       default: 'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600',
+    },
+    images: {
+      // Toàn bộ ảnh của sản phẩm (gồm cả ảnh chính ở vị trí đầu).
+      type: [String],
+      default: [],
     },
     priceMin: {
       type: Number,

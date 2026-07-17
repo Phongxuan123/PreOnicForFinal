@@ -15,6 +15,8 @@ export const ROUTES = {
   ADMIN: '/admin',
   PRODUCTS: '/products',
   PRODUCT_DETAIL: '/products/:id',
+  CAMPAIGNS: '/campaigns',
+  CAMPAIGN_DETAIL: '/campaigns/:id',
   FARMER_HOME: '/farmer-home',
   ENTERPRISE_HOME: '/enterprise-home',
   MESSAGING: '/messaging',
@@ -30,6 +32,7 @@ export const ROUTES = {
 export const NAV_ITEMS = [
   { path: ROUTES.HOME, label: 'Trang chủ' },
   { path: ROUTES.PRODUCTS, label: 'Sản phẩm' },
+  { path: ROUTES.CAMPAIGNS, label: 'Chiến dịch' },
   { path: ROUTES.SOLUTIONS, label: 'Giải pháp' },
   { path: ROUTES.CONTACT, label: 'Liên hệ' },
 ];

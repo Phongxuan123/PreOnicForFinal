@@ -199,3 +199,65 @@
 .cdv-modal-note { font-size: 12px !important; color: #9ca3af !important; margin-top: 8px !important; }
 .cdv-textarea { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #e5e7eb; font-size: 14px; resize: vertical; font-family: inherit; box-sizing: border-box; }
 .cdv-modal-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 22px; border-top: 1px solid #f3f4f6; background: #fafafa; }
+
+/* ===== CĂN CỨ PHÁP LÝ ===== */
+.cdv-legal-basis p {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  color: #555;
+  line-height: 1.6;
+}
+
+.cdv-legal-basis .cdv-legal-lead {
+  margin-top: 10px;
+  font-style: normal;
+  color: #1f3a25;
+  font-weight: 500;
+}
+
+/* ===== THÔNG TIN CHI TIẾT MỖI BÊN ===== */
+.cdv-party-meta {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.cdv-party-meta div {
+  font-size: 0.8rem;
+  color: #444;
+  line-height: 1.5;
+}
+
+.cdv-party-meta span {
+  color: #888;
+  margin-right: 4px;
+}
+
+/* ===== ĐIỀU KHOẢN DẠNG VĂN XUÔI ===== */
+.cdv-clause {
+  margin-top: 12px;
+}
+
+.cdv-clause h5 {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1f3a25;
+  margin: 12px 0 6px;
+}
+
+.cdv-clause p {
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: #444;
+  margin: 0 0 8px;
+  text-align: justify;
+}
+
+.cdv-clause-note {
+  font-size: 0.84rem;
+  color: #777;
+  font-style: italic;
+  margin: 4px 0 0;
+}

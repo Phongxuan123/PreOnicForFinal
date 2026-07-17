@@ -98,16 +98,37 @@ const productService = {
       reader.readAsDataURL(file);
     });
     if (!base64) throw new Error('Không đọc được file ảnh');
-    const response = await api.post('/upload', {
-      fileName: file.name,
-      fileData: base64,
-      fileType: file.type,
-    });
-    // Return only the server-relative path (e.g. /uploads/filename.ext)
-    // so the DB stays portable — full URL is resolved at render time by resolveImageUrl()
-    const relativePath = response.data?.data?.url;
-    if (!relativePath) throw new Error('Upload không trả về URL');
-    return relativePath;
+    try {
+      const response = await api.post('/upload', {
+        fileName: file.name,
+        fileData: base64,
+        fileType: file.type,
+      });
+      // Return only the server-relative path (e.g. /uploads/filename.ext)
+      // so the DB stays portable — full URL is resolved at render time by resolveImageUrl()
+      const relativePath = response.data?.data?.url;
+      if (!relativePath) throw new Error('Upload không trả về URL');
+      return relativePath;
+    } catch (error) {
+      // Log detailed error for debugging
+      console.error('Upload failed:', {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        message: error.response?.data?.message,
+        data: error.response?.data,
+      });
+      
+      // Throw user-friendly error
+      if (error.response?.status === 401) {
+        throw new Error('Phiên đăng nhập hết hạn - vui lòng đăng nhập lại');
+      } else if (error.response?.status === 403) {
+        throw new Error('Bạn không có quyền upload ảnh. Vui lòng kiểm tra quyền hạn');
+      } else if (error.response?.status === 413) {
+        throw new Error('File quá lớn - vui lòng chọn ảnh nhỏ hơn');
+      } else {
+        throw new Error(error.response?.data?.message || 'Lỗi upload ảnh. Vui lòng thử lại');
+      }
+    }
   },
 
   /**
@@ -147,13 +168,13 @@ function hasImageExtension(value) {
  * - Everything else is returned unchanged.
  */
 export function resolveImageUrl(image) {
-  if (!image) return '/images/products/default.jpg';
+  if (!image) return '/images/products/ca-phe.jpg';
   if (image.startsWith('data:')) {
-    return image.startsWith('data:image/') ? image : '/images/products/default.jpg';
+    return image.startsWith('data:image/') ? image : '/images/products/ca-phe.jpg';
   }
   // Already a full URL (old DB records or external images) — use as-is
-  if (image.startsWith('http')) return hasImageExtension(image) ? image : '/images/products/default.jpg';
+  if (image.startsWith('http')) return hasImageExtension(image) ? image : '/images/products/ca-phe.jpg';
   // Server-relative upload path — return as-is; React proxy forwards /uploads/* to BE
-  if (image.startsWith('/uploads/')) return hasImageExtension(image) ? image : '/images/products/default.jpg';
-  return hasImageExtension(image) ? image : '/images/products/default.jpg';
+  if (image.startsWith('/uploads/')) return hasImageExtension(image) ? image : '/images/products/ca-phe.jpg';
+  return hasImageExtension(image) ? image : '/images/products/ca-phe.jpg';
 }

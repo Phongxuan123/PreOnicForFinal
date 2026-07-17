@@ -23,6 +23,13 @@ export default function DangBanContent() {
 
   const handleInputChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
+  // Format số tiền theo kiểu VN ngay khi gõ: "2000" -> "2.000".
+  // An toàn vì mọi chỗ đọc desiredPrice đều strip ký tự không phải số trước khi parse.
+  const handlePriceChange = (value) => {
+    const digits = String(value).replace(/\D/g, "");
+    handleInputChange("desiredPrice", digits ? Number(digits).toLocaleString("vi-VN") : "");
+  };
+
   const handleCertChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -57,13 +64,19 @@ export default function DangBanContent() {
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
-      // Upload first photo to server; get back a real URL (not base64)
-      let imageUrl = undefined;
+      // Upload TẤT CẢ ảnh đã chọn (trước đây chỉ upload ảnh đầu nên 2 ảnh còn
+      // lại bị mất). imageUrls[0] là ảnh chính, phần còn lại là ảnh phụ.
+      let imageUrls = [];
       if (photoFiles.length > 0) {
         try {
-          imageUrl = await productService.uploadImage(photoFiles[0]);
-        } catch {
-          toast.warning("Không thể tải ảnh lên. Sản phẩm sẽ được đăng mà không có ảnh.");
+          imageUrls = await Promise.all(
+            photoFiles.map((file) => productService.uploadImage(file))
+          );
+          imageUrls = imageUrls.filter(Boolean);
+        } catch (uploadErr) {
+          toast.error(`Lỗi upload ảnh: ${uploadErr.message}`);
+          setSubmitting(false);
+          return;
         }
       }
 
@@ -96,7 +109,8 @@ export default function DangBanContent() {
         progress: 0,
         expectedDate: formData.harvestDate || undefined,
         certifications: certFile ? [certFile.name] : [],
-        ...(imageUrl && { image: imageUrl }),
+        // image = ảnh chính (tương thích code cũ), images = toàn bộ ảnh.
+        ...(imageUrls.length > 0 && { image: imageUrls[0], images: imageUrls }),
       };
       await productService.create(productData);
       toast.success("Đăng bán sản phẩm thành công!");
@@ -225,7 +239,7 @@ export default function DangBanContent() {
                 </div>
                 <div className="db2-grid">
                   <div className="db2-field">
-                    <label>Ngày bắt đầu gieo / trồng</label>
+                    <label>Ngày bắt đầu canh tác</label>
                     <input className="db2-input" type="date" value={formData.plantDate}
                       onChange={e => handleInputChange("plantDate", e.target.value)} />
                   </div>
@@ -278,8 +292,8 @@ export default function DangBanContent() {
                   <div className="db2-field">
                     <label>Giá mong muốn <span className="db2-req">*</span></label>
                     <div className="db2-input-suffix">
-                      <input className="db2-input" type="text" value={formData.desiredPrice}
-                        onChange={e => handleInputChange("desiredPrice", e.target.value)} placeholder="50,000" />
+                      <input className="db2-input" type="text" inputMode="numeric" value={formData.desiredPrice}
+                        onChange={e => handlePriceChange(e.target.value)} placeholder="50.000" />
                       <span>VNĐ/{formData.unit === "tan" ? "tấn" : formData.unit === "ta" ? "tạ" : "kg"}</span>
                     </div>
                     {pricePreview > 0 && qtyPreview > 0 && (

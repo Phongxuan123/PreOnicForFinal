@@ -32,6 +32,10 @@ import AdminDashboard from "./Component/AdminDashboard/AdminDashboard";
 import AllProducts from "./Component/AllProducts/AllProducts";
 import ProductDetail from "./Component/ProductDetail/ProductDetail";
 
+// CAMPAIGNS
+import CampaignHub from "./Component/CampaignHub/CampaignHub";
+import CampaignDetail from "./Component/CampaignDetail/CampaignDetail";
+
 // ROLE-SPECIFIC HOME
 import FarmerHome from "./Component/FarmerHome/FarmerHome";
 import EnterpriseHome from "./Component/EnterpriseHome/EnterpriseHome";
@@ -78,6 +82,10 @@ function App() {
             {/* Products */}
             <Route path="/products" element={<AllProducts />} />
             <Route path="/products/:id" element={<ProductDetail />} />
+
+            {/* Campaigns */}
+            <Route path="/campaigns" element={<CampaignHub />} />
+            <Route path="/campaigns/:id" element={<CampaignDetail />} />
 
             {/* Admin (protected) */}
             <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />

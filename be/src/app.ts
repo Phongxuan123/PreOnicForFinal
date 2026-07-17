@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
+import * as path from 'path';
 // Import routes
 import authRoutes from './routes/auth.routes';
 import farmerRoutes from './routes/farmer.routes';
@@ -19,10 +20,12 @@ import uploadRoutes from './routes/upload.routes';
 import paymentRoutes from './routes/payment.routes';
 import partnerRatingRoutes from './routes/partner-rating.routes';
 import adminRoutes from './routes/admin.routes';
+import campaignRoutes from './routes/campaign.routes';
 import { REQUEST_LIMITS } from './constants';
 
 // Import middlewares
 import { errorHandler } from './middlewares/error.middleware';
+import { waitForDatabaseReady } from './config/database';
 
 const app: Application = express();
 
@@ -102,21 +105,33 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // Avoid long buffered query timeouts when MongoDB is unavailable.
-app.use((req: Request, res: Response, next) => {
+// Trên cold-start (Render free-tier), HTTP server thức dậy trước khi Mongo kết
+// nối lại. Thay vì trả 503 ngay, chờ DB sẵn sàng trong tối đa DB_READY_WAIT_MS
+// rồi mới cho request đi tiếp; chỉ 503 nếu thực sự quá thời gian chờ.
+const DB_READY_WAIT_MS = 12_000;
+app.use(async (req: Request, res: Response, next) => {
   if (req.path === '/health') {
     return next();
   }
 
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({
-      success: false,
-      status: 'error',
-      message: 'Database is temporarily unavailable. Please try again shortly.',
-    });
+  if (mongoose.connection.readyState === 1) {
+    return next();
   }
 
-  next();
+  const ready = await waitForDatabaseReady(DB_READY_WAIT_MS);
+  if (ready) {
+    return next();
+  }
+
+  return res.status(503).json({
+    success: false,
+    status: 'error',
+    message: 'Database is temporarily unavailable. Please try again shortly.',
+  });
 });
+
+// Serve uploaded files as static assets
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // API Routes
 const API_PREFIX = process.env.API_PREFIX || '/api/v1';
@@ -134,6 +149,7 @@ app.use(`${API_PREFIX}/upload`, uploadRoutes);
 app.use(`${API_PREFIX}/payment`, paymentRoutes);
 app.use(`${API_PREFIX}/partner-ratings`, partnerRatingRoutes);
 app.use(`${API_PREFIX}/admin`, adminRoutes);
+app.use(`${API_PREFIX}/campaigns`, campaignRoutes);
 
 // Images are now served via Cloudinary — no local /uploads route needed
 

@@ -49,6 +49,36 @@ export function isDatabaseConnected(): boolean {
   return mongoose.connection.readyState === 1;
 }
 
+// Chờ DB sẵn sàng tối đa `timeoutMs`. Dùng cho cold-start (Render free-tier ngủ
+// khi rảnh): HTTP server thức dậy vài giây trước khi Mongo kết nối lại, nên thay
+// vì trả 503 ngay, request chờ event 'connected' trong khoảng thời gian ngắn.
+export function waitForDatabaseReady(timeoutMs: number): Promise<boolean> {
+  if (mongoose.connection.readyState === 1) {
+    return Promise.resolve(true);
+  }
+
+  return new Promise<boolean>(resolve => {
+    let settled = false;
+
+    const onConnected = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      mongoose.connection.off('connected', onConnected);
+      resolve(true);
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      mongoose.connection.off('connected', onConnected);
+      resolve(mongoose.connection.readyState === 1);
+    }, timeoutMs);
+
+    mongoose.connection.on('connected', onConnected);
+  });
+}
+
 export function hasDatabaseConnectedOnce(): boolean {
   return hasConnectedOnce;
 }

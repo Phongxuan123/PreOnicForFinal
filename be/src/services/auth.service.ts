@@ -537,18 +537,34 @@ export class AuthService {
   static async verifyEmail(token: string): Promise<IUser> {
     const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
 
+    // KHÔNG lọc theo hạn ở đây để có thể phân biệt 3 trường hợp:
+    // đã xác minh (idempotent) / hết hạn / không tồn tại.
     const user = await User.findOne({
       emailVerificationToken: hashedToken,
-      emailVerificationExpires: { $gt: new Date() },
     }).select('+emailVerificationToken +emailVerificationExpires');
 
     if (!user) {
       throw new AppError('Link xác minh không hợp lệ hoặc đã hết hạn.', 400);
     }
 
+    // Idempotent: bấm lại link đã xác minh trước đó → trả thành công thay vì báo lỗi.
+    if (user.isVerified) {
+      return user;
+    }
+
+    if (
+      user.emailVerificationExpires &&
+      user.emailVerificationExpires.getTime() < Date.now()
+    ) {
+      throw new AppError(
+        'Link xác minh đã hết hạn. Vui lòng yêu cầu gửi lại email xác minh.',
+        400
+      );
+    }
+
     user.isVerified = true;
-    user.emailVerificationToken = undefined;
-    user.emailVerificationExpires = undefined;
+    // Giữ token (không xoá) để link idempotent khi user bấm lại; token sẽ tự
+    // hết hạn sau 24h. isVerified=true khiến các lần verify sau chỉ là no-op.
     await user.save({ validateBeforeSave: false });
 
     return user;
@@ -686,6 +702,39 @@ export class AuthService {
     await sendVerificationEmail(user.email, user.fullName, verificationToken);
 
     return { message: 'Email xác minh đã được gửi lại. Vui lòng kiểm tra hộp thư.' };
+  }
+
+  /**
+   * RESEND VERIFICATION BY EMAIL (public) - Cho user chưa đăng nhập lấy lại link.
+   * Luôn trả về cùng một thông điệp chung để tránh dò email (enumeration).
+   */
+  static async resendVerificationByEmail(
+    email: string
+  ): Promise<{ message: string }> {
+    const generic = {
+      message:
+        'Nếu email tồn tại và chưa được xác minh, chúng tôi đã gửi lại link xác minh. Vui lòng kiểm tra hộp thư.',
+    };
+
+    if (!email) return generic;
+
+    const user = await User.findOne({ email: email.toLowerCase() }).select(
+      '+emailVerificationToken +emailVerificationExpires'
+    );
+
+    // Không tồn tại hoặc đã xác minh → không gửi, nhưng vẫn trả thông điệp chung.
+    if (!user || user.isVerified) return generic;
+
+    const verificationToken = user.createEmailVerificationToken();
+    await user.save({ validateBeforeSave: false });
+
+    try {
+      await sendVerificationEmail(user.email, user.fullName, verificationToken);
+    } catch (err) {
+      log.error('Failed to resend verification email (public)', err);
+    }
+
+    return generic;
   }
 
 }

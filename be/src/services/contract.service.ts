@@ -327,7 +327,23 @@ export class ContractService {
    */
   static async getById(contractId: string, userId: string): Promise<IContract> {
     const contract = this.ensureContractExists(await Contract.findById(contractId));
+
+    // Kiểm tra quyền TRƯỚC khi populate: ensurePartyAccess so sánh
+    // farmerId.toString() === userId, populate sẽ biến field này thành object
+    // và làm phép so sánh sai → mọi bên hợp lệ đều bị 403.
     this.ensurePartyAccess(contract, userId);
+
+    // Populate thông tin hai bên để hiển thị đầy đủ trên văn bản hợp đồng.
+    await contract.populate([
+      {
+        path: 'farmerId',
+        select: 'fullName phone email address ward district province farmName farmSize',
+      },
+      {
+        path: 'enterpriseId',
+        select: 'fullName phone email address ward district province companyName',
+      },
+    ]);
 
     return contract;
   }

@@ -38,12 +38,27 @@ const formatQuantityByUnit = (quantity, unit) => {
   return Number(numericValue.toFixed(fractionDigits)).toLocaleString("vi-VN");
 };
 
+// Đơn vị sản phẩm chiến dịch là chuỗi tự do — ánh xạ về enum hợp đồng, mặc định kg.
+const CAMPAIGN_UNIT_MAP = {
+  kg: "kg", tan: "tan", "tấn": "tan", tanh: "tan",
+  ta: "ta", "tạ": "ta", thung: "thung", "thùng": "thung",
+};
+const mapCampaignUnit = (u) => CAMPAIGN_UNIT_MAP[(u || "").toLowerCase().trim()] || "kg";
+
 function ContractFlow() {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const productId = searchParams.get("product");
+
+  // Prefill từ chiến dịch bao tiêu (hợp đồng không gắn Product, farmerId truyền thẳng).
+  const campaignFarmerId = searchParams.get("farmerId");
+  const campaignFarmerName = searchParams.get("farmerName");
+  const cpName = searchParams.get("cpName");
+  const cpPrice = searchParams.get("cpPrice");
+  const cpUnit = searchParams.get("cpUnit");
+  const cpQty = searchParams.get("cpQty");
 
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -87,6 +102,21 @@ function ContractFlow() {
       })
       .catch(() => { /* ignore */ });
   }, [productId, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Prefill form khi tới từ chiến dịch bao tiêu (không có Product tương ứng).
+  useEffect(() => {
+    if (!cpName) return;
+    setForm(prev => ({
+      ...prev,
+      productName: prev.productName || cpName,
+      unit: mapCampaignUnit(cpUnit),
+      pricePerUnit: prev.pricePerUnit || (cpPrice || ""),
+      quantity: prev.quantity || (cpQty || "1"),
+      farmerName: user?.role === "enterprise"
+        ? (campaignFarmerName || prev.farmerName)
+        : prev.farmerName,
+    }));
+  }, [cpName, cpUnit, cpPrice, cpQty, campaignFarmerName, user?.role]);
   const [showInsurance, setShowInsurance] = useState(false);
   const [insurance, setInsurance] = useState({
     insuranceCompany: "",
@@ -169,6 +199,8 @@ function ContractFlow() {
           farmerName: form.farmerName,
           enterpriseName: form.enterpriseName,
           productId: productId || undefined,
+          // Hợp đồng từ chiến dịch không gắn Product → chỉ định nông dân trực tiếp.
+          farmerId: campaignFarmerId || undefined,
           depositPercentage: form.paymentTerms === "50_50" ? 50
             : form.paymentTerms === "30_70" ? 30
             : form.paymentTerms === "100_upfront" ? 100

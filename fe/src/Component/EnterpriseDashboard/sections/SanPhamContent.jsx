@@ -27,7 +27,7 @@ export default function SanPhamContent({ navigate }) {
         name: p.name || p.productName || "Nông sản",
         location: p.location || p.origin || "Việt Nam",
         farm: p.farm || p.seller?.name || "",
-        image: resolveImageUrl(p.image || p.images?.[0]) || "/images/products/default.jpg",
+        image: resolveImageUrl(p.image || p.images?.[0]) || "/images/products/ca-phe.jpg",
         badge: p.certifications?.[0] || p.badge || "",
         region: REGION_MAP[p.region] || "south",
         priceMin: p.priceMin || p.price || 0,
@@ -133,7 +133,7 @@ export default function SanPhamContent({ navigate }) {
           filtered.map((product) => (
             <div key={product.id} className="sp-card">
               <div className="sp-card-img">
-                <img src={product.image} alt={product.name} onError={(e) => { e.currentTarget.src = "/images/products/default.jpg"; }} />
+                <img src={product.image} alt={product.name} onError={(e) => { e.currentTarget.src = "/images/products/ca-phe.jpg"; }} />
                 {product.badge && <span className="sp-badge">{product.badge}</span>}
                 <div className="sp-progress-tag" style={{ width: `${product.progress}%` }}>
                   <span>{product.progress}%</span>
@@ -158,7 +158,7 @@ export default function SanPhamContent({ navigate }) {
                 <div className="sp-stock-bar">
                   <div className="sp-stock-fill" style={{ width: Math.min(100, (product.remaining / 1000) * 100) }} />
                 </div>
-                <div className="sp-stock-info">Còn {product.remaining.toLocaleString()} {product.unit}</div>
+                <div className="sp-stock-info">Còn {product.remaining.toLocaleString("vi-VN")} {product.unit}</div>
                 <div className="sp-actions">
                   <button className="sp-btn-secondary" onClick={() => handleViewDetail(product.id)}>Xem chi tiết</button>
                   <button className="sp-btn-primary" onClick={() => handleCreateContract(product.id)}>Tạo hợp đồng</button>

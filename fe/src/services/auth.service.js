@@ -136,7 +136,18 @@ const authService = {
       const response = await api.get(`/auth/verify-email/${token}`);
       return response.data;
     } catch (error) {
-      throw error.response?.data || { success: false, message: 'Xác minh email thất bại' };
+      // Giữ lại HTTP status để bên gọi phân biệt lỗi tạm thời (server đang
+      // "thức dậy" / DB chưa kết nối → 503, hoặc không có response = network
+      // error) với lỗi vĩnh viễn (token sai/hết hạn → 400). Lỗi tạm thời có
+      // thể retry vì token CHƯA bị tiêu thụ (guard chặn trước khi tới BE).
+      const httpStatus = error.response?.status;
+      const isTransient = !error.response || httpStatus === 503;
+      // eslint-disable-next-line no-throw-literal -- service dùng plain-object errors, caller đọc err.message/err.isTransient
+      throw {
+        ...(error.response?.data || { success: false, message: 'Xác minh email thất bại' }),
+        httpStatus,
+        isTransient,
+      };
     }
   },
 
@@ -147,6 +158,21 @@ const authService = {
   resendVerification: async () => {
     try {
       const response = await api.post('/auth/resend-verification');
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { success: false, message: 'Gửi lại email thất bại' };
+    }
+  },
+
+  /**
+   * Resend verification link by email (public, for logged-out users whose
+   * link expired or was superseded).
+   * @param {string} email
+   * @returns {Promise}
+   */
+  resendVerificationPublic: async (email) => {
+    try {
+      const response = await api.post('/auth/resend-verification-public', { email });
       return response.data;
     } catch (error) {
       throw error.response?.data || { success: false, message: 'Gửi lại email thất bại' };

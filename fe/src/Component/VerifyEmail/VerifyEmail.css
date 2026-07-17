@@ -147,3 +147,35 @@
   font-size: 0.82rem;
   color: #888;
 }
+
+.verify-resend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 16px;
+  text-align: left;
+}
+
+.verify-resend-hint {
+  font-size: 0.82rem;
+  color: #666;
+  margin: 0;
+}
+
+.verify-resend-input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1.5px solid #e0e0e0;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.verify-resend-input:focus { border-color: #16a34a; }
+
+.verify-resend-done {
+  font-size: 0.85rem;
+  color: #16a34a;
+  margin: 8px 0 16px;
+}

@@ -23,7 +23,7 @@ function Campaigns() {
           id: p._id || p.id,
           name: p.name,
           location: p.location || "Việt Nam",
-          image: resolveImageUrl(p.image) || "/images/products/default.jpg",
+          image: resolveImageUrl(p.image) || "/images/products/ca-phe.jpg",
           progress: typeof p.progress === 'number' ? p.progress : 0,
           harvest: p.expectedDate
             ? `Dự kiến thu hoạch: Tháng ${new Date(p.expectedDate).getMonth() + 1}/${new Date(p.expectedDate).getFullYear()}`
@@ -115,7 +115,7 @@ function Campaigns() {
                 >
                   <Card className="campaign-card">
                     <div className="campaign-image-wrapper">
-                      <Card.Img variant="top" src={campaign.image} alt={campaign.name} />
+                      <Card.Img variant="top" src={campaign.image} alt={campaign.name} onError={(e) => { e.target.src = "/images/products/ca-phe.jpg"; }} />
                       <span className="campaign-tag">{campaign.tag}</span>
                     </div>
                     <Card.Body>
