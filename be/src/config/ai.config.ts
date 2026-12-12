@@ -15,7 +15,7 @@ const DEFAULT_PROVIDER: LlmProvider = 'gemini';
 // Model mặc định theo provider; đặt LLM_MODEL để ghi đè (tên model có thể đổi theo thời gian).
 const DEFAULT_MODELS: Record<LlmProvider, string> = {
   anthropic: 'claude-sonnet-5-5',
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.5-flash-lite',
 };
 const DEFAULT_TIMEOUT_MS = 30000;
 const DEFAULT_MAX_REQUESTS_PER_HOUR = 20;
