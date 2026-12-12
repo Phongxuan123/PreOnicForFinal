@@ -123,3 +123,20 @@ export const summarizeTerms = (t) => {
     ['Rút khỏi hợp đồng', `nông dân báo ${wd.byFarmer.noticeDays} ngày, phạt ${wd.byFarmer.penaltyPercent}%; doanh nghiệp báo ${wd.byEnterprise.noticeDays} ngày, phạt ${wd.byEnterprise.penaltyPercent}%`],
   ];
 };
+
+// Loại khiếu nại → nhóm điều khoản liên quan. `disputeResolution` luôn được thêm vào (bằng chứng cần có).
+export const DISPUTE_TYPES = [
+  { value: "late_delivery", label: "Giao hàng trễ", groups: ["lateDelivery"] },
+  { value: "yield_shortfall", label: "Thiếu sản lượng", groups: ["yieldShortfall"] },
+  { value: "quality", label: "Sai chất lượng", groups: ["qualityFailure"] },
+  { value: "withdrawal", label: "Đơn phương rút khỏi hợp đồng", groups: ["unilateralWithdrawal"] },
+  { value: "other", label: "Vấn đề khác", groups: null },
+];
+
+export const disputeTypeLabel = (value) => DISPUTE_TYPES.find((t) => t.value === value)?.label;
+
+/** Danh sách key nhóm cần hiện cho 1 khiếu nại; null = hiện tất cả (khiếu nại cũ chưa có loại, hoặc loại "khác"). */
+export const groupsForDispute = (type) => {
+  const t = DISPUTE_TYPES.find((x) => x.value === type);
+  return t?.groups ? [...t.groups, "forceMajeure", "disputeResolution"].filter((k) => k !== "forceMajeure" || type === "late_delivery" || type === "yield_shortfall") : null;
+};

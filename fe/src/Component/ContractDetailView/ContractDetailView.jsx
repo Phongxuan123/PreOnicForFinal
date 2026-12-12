@@ -9,6 +9,9 @@ import { useToast } from "../../contexts/ToastContext";
 import { COMPANY } from "../../constants";
 import contractService from "../../services/contract.service";
 import { formatMoney, formatDate } from "../../hooks/useApiData";
+import ContractAiPanel from "./ContractAiPanel";
+import LegalTermsView from "../LegalTermsEditor/LegalTermsView";
+import "../LegalTermsEditor/LegalTermsEditor.css";
 import "./ContractDetailView.css";
 
 const STATUS_VI = {
@@ -84,6 +87,7 @@ function normalize(c) {
     // Các field đã có sẵn trong model nhưng trước đây không được hiển thị.
     farmLocation: c.farmLocation || null,
     riskSharingTerms: c.riskSharingTerms || "",
+    legalTerms: c.legalTerms || null,
     insuranceFarmer: c.insuranceFarmer || null,
     insuranceEnterprise: c.insuranceEnterprise || null,
   };
@@ -396,6 +400,13 @@ export default function ContractDetailView({
               </div>
             </section>
 
+            {c.legalTerms && (
+              <section className="cdv-doc-section">
+                <h4>8. ĐIỀU KHOẢN PHÁP LÝ BỔ SUNG</h4>
+                <LegalTermsView terms={c.legalTerms} />
+              </section>
+            )}
+
             <div className="cdv-signatures">
               <div className={`cdv-sig ${c.signedByEnterprise ? "signed" : "pending"}`}>
                 <p className="cdv-sig-name">{c.enterpriseName}</p>
@@ -419,6 +430,8 @@ export default function ContractDetailView({
 
         {/* ===== PHẢI: Tóm tắt + ký ===== */}
         <div className="cdv-sidebar">
+          <ContractAiPanel contractId={c._id} />
+
           <div className="cdv-info">
             <div className="cdv-info-head">Tóm tắt hợp đồng</div>
             <div className="cdv-info-body">

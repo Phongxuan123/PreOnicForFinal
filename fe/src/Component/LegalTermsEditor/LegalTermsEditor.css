@@ -29,3 +29,19 @@
   .lt-group { padding: 10px 10px 4px; }
   .lt-actions .cf-btn { width: 100%; }
 }
+
+/* ===== LegalTermsView (chỉ đọc) ===== */
+.ltv-group { margin-bottom: 14px; }
+.ltv-group h6 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: #15803d; }
+.ltv-group dl { margin: 0; }
+.ltv-row { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid #eef1ef; font-size: .92rem; }
+.ltv-row dt { flex: 0 0 42%; font-weight: 500; color: #4b5651; }
+.ltv-row dd { flex: 1; margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.ltv-row ul { margin: 0; padding-left: 18px; font-weight: 500; }
+.ltv.compact .ltv-row { font-size: .85rem; }
+@media (max-width: 576px) { .ltv-row { flex-direction: column; gap: 2px; } .ltv-row dt { flex-basis: auto; } }
+
+/* ===== DisputeTermsBlock ===== */
+.dtb { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+.dtb-title { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.dtb-empty, .dtb-note { font-size: 12.5px; color: #64748b; margin: 6px 0 0; }

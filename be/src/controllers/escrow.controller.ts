@@ -105,7 +105,8 @@ export const raiseDispute = asyncHandler(
       req.user!.role,
       req.body.milestoneStep,
       req.body.reason,
-      req.body.evidence || []
+      req.body.evidence || [],
+      req.body.type || undefined
     );
 
     res.status(201).json({

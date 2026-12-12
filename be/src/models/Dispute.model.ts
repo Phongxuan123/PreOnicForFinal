@@ -2,10 +2,15 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 // ===== INTERFACE =====
 
+export const DISPUTE_TYPES = ['late_delivery', 'yield_shortfall', 'quality', 'withdrawal', 'other'] as const;
+export type DisputeType = (typeof DISPUTE_TYPES)[number];
+
 export interface IDispute extends Document {
   contractId: mongoose.Types.ObjectId;
   escrowId: mongoose.Types.ObjectId;
   milestoneStep: number;
+  /** Loại tranh chấp (optional — khiếu nại cũ không có) để hiển thị đúng điều khoản liên quan. */
+  type?: DisputeType;
   raisedBy: mongoose.Types.ObjectId;
   raisedByRole: 'farmer' | 'enterprise';
   againstUserId: mongoose.Types.ObjectId;
@@ -36,6 +41,11 @@ const DisputeSchema = new Schema<IDispute>(
     milestoneStep: {
       type: Number,
       required: true,
+    },
+    type: {
+      type: String,
+      enum: DISPUTE_TYPES,
+      required: false,
     },
     raisedBy: {
       type: Schema.Types.ObjectId,

@@ -4,6 +4,7 @@ import { useToast } from "../../../contexts/ToastContext";
 import enterpriseService from "../../../services/enterprise.service";
 import escrowService from "../../../services/escrow.service";
 import { formatDate } from "../../../hooks/useApiData";
+import { DISPUTE_TYPES } from "../../LegalTermsEditor/legalTerms.config";
 
 export default function EscrowContent() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -11,6 +12,7 @@ export default function EscrowContent() {
   const [confirmModal, setConfirmModal] = useState(null);
   const [disputeModal, setDisputeModal] = useState(null);
   const [disputeReason, setDisputeReason] = useState("");
+  const [disputeType, setDisputeType] = useState("");
   const [apiEscrows, setApiEscrows] = useState(null);
   const [apiBalance, setApiBalance] = useState(null);
   const [pendingContracts, setPendingContracts] = useState([]);
@@ -445,6 +447,11 @@ export default function EscrowContent() {
               <p><strong>Hợp đồng:</strong> {disputeModal.escrow.contractCode}</p>
               <p><strong>Mốc:</strong> {disputeModal.milestone.name}</p>
               <div className="dispute-form">
+                <label>Loại vấn đề</label>
+                <select value={disputeType} onChange={e => setDisputeType(e.target.value)} style={{ width: "100%", padding: 10, fontSize: 16, marginBottom: 10 }}>
+                  <option value="">-- Chọn loại vấn đề --</option>
+                  {DISPUTE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
                 <label>Mô tả vấn đề (tối thiểu 10 ký tự)</label>
                 <textarea value={disputeReason} onChange={e => setDisputeReason(e.target.value)} rows={4} placeholder="Hàng không đạt tiêu chuẩn chất lượng đã cam kết trong hợp đồng. Cụ thể..." />
               </div>
@@ -457,7 +464,8 @@ export default function EscrowContent() {
               <button className="em-btn-dispute" onClick={async () => {
                 try {
                   const escRowId = disputeModal.escrow._id || disputeModal.escrow.id;
-                  await escrowService.raiseDispute(escRowId, disputeModal.milestone.step, disputeReason);
+                  await escrowService.raiseDispute(escRowId, disputeModal.milestone.step, disputeReason, [], disputeType || undefined);
+                  setDisputeType("");
                   toast.success("Khiếu nại đã được gửi thành công!");
                   await loadAll();
                 } catch {
