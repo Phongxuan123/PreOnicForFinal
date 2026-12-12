@@ -1,6 +1,7 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import { InsuranceCoveredEvent } from '../types';
 import { UNIT_TO_KG } from '../constants';
+import { LegalTerms } from '../schemas/legalTerms.schema';
 
 // ===== INTERFACES =====
 
@@ -20,6 +21,16 @@ export interface IContractLocation {
   coordinates?: {
     lat: number;
     lng: number;
+  };
+}
+
+export interface IAiAssist {
+  lastSuggestion?: {
+    template: string;
+    suggestedTerms: unknown; // bản AI đề xuất, lưu nguyên để truy vết (bản người dùng chốt nằm ở legalTerms)
+    model: string;
+    createdAt: Date;
+    createdBy: mongoose.Types.ObjectId;
   };
 }
 
@@ -55,6 +66,8 @@ export interface IContract extends Document {
   insuranceFarmer?: IInsuranceInfo;
   insuranceEnterprise?: IInsuranceInfo;
   riskSharingTerms?: string;
+  legalTerms?: LegalTerms;
+  aiAssist?: IAiAssist;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -206,6 +219,55 @@ const ContractSchema = new Schema<IContract>(
     },
     riskSharingTerms: {
       type: String,
+    },
+    // Điều khoản pháp lý — optional để hợp đồng cũ vẫn đọc bình thường.
+    // Validate chặt bằng zod (legalTermsSchema) ở service; ở đây chỉ khai báo cấu trúc lưu trữ.
+    legalTerms: {
+      type: new Schema(
+        {
+          template: { type: String, enum: ['balanced', 'farmer_friendly', 'enterprise_friendly', 'custom'], required: true },
+          lateDelivery: {
+            graceDays: { type: Number, min: 0 },
+            penaltyPercentPerDay: { type: Number, min: 0 },
+            maxPenaltyPercent: { type: Number, min: 0 },
+          },
+          yieldShortfall: {
+            tolerancePercent: { type: Number, min: 0 },
+            remedy: { type: String, enum: ['price_adjust', 'penalty', 'both'] },
+            penaltyPercent: { type: Number, min: 0 },
+          },
+          qualityFailure: {
+            standards: { type: [String], default: [] },
+            inspectionWindowHours: { type: Number, min: 0 },
+            remedy: { type: String, enum: ['reject', 'discount', 'replace'] },
+            discountPercent: { type: Number, min: 0 },
+          },
+          unilateralWithdrawal: {
+            byFarmer: { noticeDays: { type: Number, min: 0 }, penaltyPercent: { type: Number, min: 0 } },
+            byEnterprise: { noticeDays: { type: Number, min: 0 }, penaltyPercent: { type: Number, min: 0 } },
+          },
+          forceMajeure: {
+            events: { type: [String], default: [] },
+            noticeDays: { type: Number, min: 0 },
+            resolution: { type: String, enum: ['extend_deadline', 'renegotiate', 'terminate_refund'] },
+          },
+          disputeResolution: {
+            evidenceRequired: { type: [String], default: [] },
+            escalation: { type: String },
+          },
+        },
+        { _id: false }
+      ),
+      required: false,
+    },
+    aiAssist: {
+      lastSuggestion: {
+        template: { type: String },
+        suggestedTerms: { type: Schema.Types.Mixed },
+        model: { type: String },
+        createdAt: { type: Date },
+        createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
+      },
     },
   },
   {
