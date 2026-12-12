@@ -8,7 +8,18 @@
 .aip-error { background: #fef2f2; color: #991b1b; border-radius: 8px; padding: 10px; font-size: 14px; margin-top: 10px; }
 .aip-error button, .aip-refresh { background: none; border: 0; color: #15803d; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
 .aip-refresh { margin-top: 10px; font-size: 13px; }
-.aip-result { margin-top: 12px; font-size: 14.5px; line-height: 1.5; }
+.aip-result {
+  margin-top: 12px; font-size: 14.5px; line-height: 1.5;
+  /* Khung riêng có thanh cuộn: đọc kết quả AI không cần cuộn cả trang */
+  max-height: min(55vh, 460px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px 8px 4px 2px;
+  border-top: 1px solid #e5e7eb;
+  scrollbar-width: thin; scrollbar-color: #9ca3af #f3f4f6;
+}
+.aip-result::-webkit-scrollbar { width: 8px; }
+.aip-result::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 6px; }
+.aip-result::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 6px; }
+.aip-result::-webkit-scrollbar-thumb:hover { background: #6b7280; }
 .aip-overview { background: #f9fafb; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
 .aip-section h6 { font-size: 14px; font-weight: 800; margin: 12px 0 4px; }
 .aip-section ul, .aip-risk ul { margin: 0; padding-left: 18px; }
