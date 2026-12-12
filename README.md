@@ -16,7 +16,7 @@ cd fe; npm install; npm start
 
 Trợ lý AI gợi ý điều khoản pháp lý (giao trễ, thiếu sản lượng, sai chất lượng, rút lui đơn phương, bất khả kháng, tranh chấp), giải thích hợp đồng bằng tiếng Việt đơn giản và rà soát rủi ro. **AI chỉ gợi ý**: người dùng xem, sửa rồi mới lưu; AI không ký, không sửa hợp đồng đã ký, không giải ngân.
 
-**Cấu hình** (`be/.env`, xem `be/.env.example`): `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS`, `AI_MAX_REQUESTS_PER_HOUR` (mặc định 20/user).
+**Cấu hình** (`be/.env`, xem `be/.env.example`): `LLM_PROVIDER` (`gemini` mặc định, hoặc `anthropic`), `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`, `LLM_MODEL` (bỏ trống để dùng model mặc định của provider), `LLM_TIMEOUT_MS`, `AI_MAX_REQUESTS_PER_HOUR` (mặc định 20/user). Gemini có gói miễn phí: lấy key tại https://aistudio.google.com/apikey.
 Thiếu API key hoặc AI lỗi thì "AI đề xuất điều khoản" tự dùng bộ điều khoản mặc định theo mẫu (`be/src/constants/defaultLegalTerms.ts`), nên demo không bị chết. Tóm tắt/rà soát cần API key (trả 503 nếu chưa cấu hình).
 
 **API** (tiền tố `/api/v1`, cần đăng nhập):
