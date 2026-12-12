@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "npx ts-node src/seed/products.seed.ts",
+    "seed:ai-samples": "npx ts-node src/seed/aiContractSamples.ts",
     "test": "jest",
     "lint": "eslint . --ext .ts",
     "format": "prettier --write \"src/**/*.ts\""
