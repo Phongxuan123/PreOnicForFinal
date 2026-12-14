@@ -14,6 +14,7 @@ describe('PaymentService topup', () => {
 
   beforeEach(async () => {
     await clearTestDb();
+    process.env.SEPAY_API_KEY = 'test-api-key';
     process.env.SEPAY_MERCHANT_ID = 'test-merchant';
     process.env.SEPAY_SECRET_KEY = 'test-secret';
     process.env.SEPAY_ACCOUNT_NUMBER = '1234567890';

@@ -3,7 +3,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
 import paymentService from "../../services/payment.service";
 import { formatMoney } from "../../hooks/useApiData";
-import { GATEWAY_MIN_TOPUP, TOPUP_PRESETS } from "../../constants";
+import { TOPUP_PRESETS } from "../../constants";
 import WithdrawTab from "./WithdrawTab";
 import "./WalletPayment.css";
 
@@ -185,37 +185,10 @@ export default function WalletPayment({ role }) {
 
   // Khối handler bên dưới chịu trách nhiệm nạp tiền, hủy giao dịch và cập nhật lại trạng thái ví theo từng thao tác.
   /* ====== TOP-UP HANDLERS ====== */
-  const handleGatewayTopup = async () => {
-    const amount = Number(topupAmount);
-    if (!amount || amount < GATEWAY_MIN_TOPUP) {
-      toastError("Số tiền tối thiểu là 10.000 VND");
-      return;
-    }
-
-    setTopupLoading(true);
-    try {
-      const res = await paymentService.createTopup(amount);
-      const topupData = res.data?.data;
-      if (!topupData) {
-        toastError("Không thể tạo yêu cầu nạp tiền qua SePay");
-        return;
-      }
-
-      setCreatedTopup(topupData);
-      setReturnOrderCode(String(topupData.orderCode));
-      setVerifyState("pending");
-      toastSuccess("Đã tạo yêu cầu nạp tiền qua SePay. Hãy chuyển khoản đúng nội dung để hệ thống tự cộng ví.");
-    } catch (err) {
-      toastError(err.response?.data?.message || "Không thể tạo yêu cầu nạp tiền qua SePay");
-    } finally {
-      setTopupLoading(false);
-    }
-  };
-
   const handleDemoTopup = async () => {
     const amount = Number(topupAmount);
     if (!amount || amount < DEMO_MIN_TOPUP) {
-      toastError("Vui lòng nhập số tiền");
+      toastError("Hãy chọn nhanh hoặc nhập số tiền (tối thiểu 1.000 VND) rồi bấm Nạp demo");
       return;
     }
     setTopupLoading(true);
@@ -540,16 +513,9 @@ export default function WalletPayment({ role }) {
               {/* Buttons */}
               <div className="wlt-topup-btns">
                 <button
-                  className="wlt-btn-gateway"
-                  onClick={handleGatewayTopup}
-                  disabled={topupLoading || !topupAmount || Number(topupAmount) < GATEWAY_MIN_TOPUP}
-                >
-                  {topupLoading ? <span className="wlt-bspin" /> : <><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" style={{ width: 17, height: 17 }}><path d="M3 8l7-5 7 5H3z"/><path d="M5 8v7m4-7v7m4-7v7M3 15h14" strokeLinecap="round"/></svg> Tạo lệnh SePay</>}
-                </button>
-                <button
                   className="wlt-btn-demo"
                   onClick={handleDemoTopup}
-                  disabled={topupLoading || !topupAmount || Number(topupAmount) < DEMO_MIN_TOPUP}
+                  disabled={topupLoading}
                 >
                   {topupLoading ? <span className="wlt-bspin" /> : <><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" style={{ width: 17, height: 17 }}><path d="M11 2L4 12h7l-2 6 9-10h-7L11 2z" strokeLinejoin="round"/></svg> Nạp demo (tức thì)</>}
                 </button>
