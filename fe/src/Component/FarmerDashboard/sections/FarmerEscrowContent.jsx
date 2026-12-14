@@ -4,6 +4,7 @@ import { FiShield } from "react-icons/fi";
 import { useToast } from "../../../contexts/ToastContext";
 import escrowService from "../../../services/escrow.service";
 import { formatMoney, formatDate } from "../../../hooks/useApiData";
+import { DISPUTE_TYPES } from "../../LegalTermsEditor/legalTerms.config";
 
 export default function FarmerEscrowContent() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -11,6 +12,7 @@ export default function FarmerEscrowContent() {
   const [confirmModal, setConfirmModal] = useState(null);
   const [disputeModal, setDisputeModal] = useState(null);
   const [disputeReason, setDisputeReason] = useState("");
+  const [disputeType, setDisputeType] = useState("");
   const [apiEscrows, setApiEscrows] = useState(null);
   const [apiBalance, setApiBalance] = useState(null);
   const toast = useToast();
@@ -357,6 +359,11 @@ export default function FarmerEscrowContent() {
               <p><strong>Sản phẩm:</strong> {disputeModal.escrow.productName}</p>
               <p><strong>Mốc:</strong> {disputeModal.milestone.name}</p>
               <div className="form-group" style={{ marginTop: 12 }}>
+                <label>Loại vấn đề</label>
+                <select value={disputeType} onChange={e => setDisputeType(e.target.value)} style={{ width: "100%", padding: 10, fontSize: 16, marginBottom: 10 }}>
+                  <option value="">-- Chọn loại vấn đề --</option>
+                  {DISPUTE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
                 <label>Lý do tranh chấp:</label>
                 <textarea
                   className="dispute-textarea"
@@ -372,7 +379,8 @@ export default function FarmerEscrowContent() {
               <button className="em-btn-dispute" disabled={!disputeReason.trim()} onClick={async () => {
                 try {
                   const escrowId = disputeModal.escrow._id || disputeModal.escrow.id;
-                  await escrowService.raiseDispute(escrowId, disputeModal.milestone.step, disputeReason.trim());
+                  await escrowService.raiseDispute(escrowId, disputeModal.milestone.step, disputeReason.trim(), [], disputeType || undefined);
+                  setDisputeType("");
                   toast.success("Đã gửi báo cáo tranh chấp!");
                   await loadEscrowList();
                 } catch {

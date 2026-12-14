@@ -7,6 +7,7 @@ import { EscrowService } from './escrow.service';
 import { NotificationService } from './notification.service';
 import { sendSignOtpEmail } from './email.service';
 import { CONTRACT_CONFIG, UNIT_TO_KG } from '../constants';
+import { AiService } from './ai/ai.service';
 
 export interface CreateContractBody {
   farmerId?: string;
@@ -22,6 +23,10 @@ export interface CreateContractBody {
   paymentTerms: '50_50' | '30_70' | '100_delivery' | '100_upfront';
   deliveryDate: string;
   notes?: string;
+  /** Điều khoản pháp lý (optional). */
+  legalTerms?: unknown;
+  /** Bản AI đề xuất kèm chữ ký server — dùng để truy vết, không tin nếu chữ ký sai. */
+  aiSuggestion?: unknown;
 }
 
 type ContractActorRole = 'farmer' | 'enterprise' | 'admin';
@@ -304,8 +309,13 @@ export class ContractService {
       this.calculateFinancials(body);
     const contractCode = await this.generateContractCode();
 
+    // Tách legalTerms/aiSuggestion khỏi body: không để client tự ghi aiAssist.
+    const { legalTerms: rawTerms, aiSuggestion, aiAssist: _ignoredAiAssist, ...contractBody } = body as CreateContractBody & { aiAssist?: unknown };
+    const terms = AiService.prepareContractTerms(rawTerms, aiSuggestion, userId);
+
     const contract = await Contract.create({
-      ...body,
+      ...contractBody,
+      ...terms,
       contractCode,
       farmerId,
       enterpriseId,

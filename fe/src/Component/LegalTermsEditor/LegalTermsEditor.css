@@ -1,0 +1,47 @@
+.lt-wrap { margin-top: 24px; padding-top: 20px; border-top: 1px dashed #d9d9d9; }
+.lt-head h4 { font-size: 1.1rem; margin: 0 0 4px; }
+.lt-head p { color: #5f6b66; margin: 0 0 12px; font-size: .95rem; }
+.lt-templates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.lt-template { text-align: left; border: 1.5px solid #d4ddd8; background: #fff; border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 56px; }
+.lt-template span { font-size: .8rem; color: #6b7770; }
+.lt-template.active { border-color: #2e7d32; background: #f1f8f2; box-shadow: 0 0 0 2px rgba(46,125,50,.15); }
+.lt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.lt-alert { padding: 10px 12px; border-radius: 8px; font-size: .92rem; margin: 8px 0; }
+.lt-alert.error { background: #fdecea; color: #8a1c14; }
+.lt-alert.warn { background: #fff6e0; color: #7a5200; }
+.lt-link { background: none; border: 0; color: inherit; text-decoration: underline; font-weight: 600; cursor: pointer; }
+.lt-disclaimer { background: #eef4ff; border-left: 4px solid #3b6fd4; padding: 10px 12px; border-radius: 6px; font-size: .9rem; margin: 12px 0 4px; }
+.lt-meta { font-size: .85rem; color: #5f6b66; margin-bottom: 8px; }
+.lt-group { border: 1px solid #e3e8e5; border-radius: 10px; padding: 12px 14px 6px; margin: 12px 0; min-width: 0; }
+.lt-group legend { font-size: 1rem; font-weight: 700; padding: 0 6px; width: auto; float: none; margin: 0; }
+.lt-why { font-size: .88rem; color: #3f4d46; background: #f6f8f7; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+.lt-row { flex-wrap: wrap; }
+.lt-field { flex: 1 1 220px; min-width: 0; }
+.lt-field.full { flex-basis: 100%; }
+.lt-input-suffix { display: flex; align-items: center; gap: 8px; }
+.lt-input-suffix input { flex: 1; min-width: 0; }
+.lt-input-suffix span { color: #5f6b66; font-size: .9rem; white-space: nowrap; }
+.lt-hint { color: #7a847f; font-size: .78rem; }
+.lt-changed { background: #fffbe6 !important; border-color: #e0a800 !important; }
+.lt-badge { font-style: normal; font-size: .7rem; background: #e0a800; color: #fff; border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+.lt-wrap input, .lt-wrap select, .lt-wrap textarea { font-size: 16px; } /* tránh iOS tự zoom khi focus */
+@media (max-width: 576px) {
+  .lt-group { padding: 10px 10px 4px; }
+  .lt-actions .cf-btn { width: 100%; }
+}
+
+/* ===== LegalTermsView (chỉ đọc) ===== */
+.ltv-group { margin-bottom: 14px; }
+.ltv-group h6 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: #15803d; }
+.ltv-group dl { margin: 0; }
+.ltv-row { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid #eef1ef; font-size: .92rem; }
+.ltv-row dt { flex: 0 0 42%; font-weight: 500; color: #4b5651; }
+.ltv-row dd { flex: 1; margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.ltv-row ul { margin: 0; padding-left: 18px; font-weight: 500; }
+.ltv.compact .ltv-row { font-size: .85rem; }
+@media (max-width: 576px) { .ltv-row { flex-direction: column; gap: 2px; } .ltv-row dt { flex-basis: auto; } }
+
+/* ===== DisputeTermsBlock ===== */
+.dtb { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+.dtb-title { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.dtb-empty, .dtb-note { font-size: 12.5px; color: #64748b; margin: 6px 0 0; }

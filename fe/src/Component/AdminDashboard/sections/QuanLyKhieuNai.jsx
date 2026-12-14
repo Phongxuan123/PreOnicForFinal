@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import adminService from "../../../services/admin.service";
 import { formatMoney } from "../../../hooks/useApiData";
 import { useToast } from "../../../contexts/ToastContext";
+import DisputeTermsBlock from "../../LegalTermsEditor/DisputeTermsBlock";
+import { disputeTypeLabel } from "../../LegalTermsEditor/legalTerms.config";
 
 const DISPUTE_STATUS_META = {
   open:                { label: "Mới mở",       cls: "adm-badge-red" },
@@ -194,6 +196,7 @@ export default function QuanLyKhieuNai() {
 
                   <div className="adm-detail-row"><span className="adm-detail-label">Người khiếu nại</span><span className="adm-detail-val">{selectedDispute.raisedBy?.fullName || "—"} ({selectedDispute.raisedByRole === "farmer" ? "Nông dân" : "Doanh nghiệp"})</span></div>
                   <div className="adm-detail-row"><span className="adm-detail-label">Người bị khiếu nại</span><span className="adm-detail-val">{selectedDispute.againstUserId?.fullName || "—"}</span></div>
+                  {selectedDispute.type && <div className="adm-detail-row"><span className="adm-detail-label">Loại khiếu nại</span><span className="adm-detail-val">{disputeTypeLabel(selectedDispute.type) || selectedDispute.type}</span></div>}
                   <div className="adm-detail-row"><span className="adm-detail-label">Mốc tranh chấp</span><span className="adm-detail-val">Mốc {selectedDispute.milestoneStep}</span></div>
                   <div className="adm-detail-row"><span className="adm-detail-label">Ngày tạo</span><span className="adm-detail-val">{fmtDate(selectedDispute.createdAt)}</span></div>
 
@@ -201,6 +204,8 @@ export default function QuanLyKhieuNai() {
                   <div style={{ background: "#fef3c7", borderRadius: 8, padding: "10px 14px", fontSize: 13, color: "#92400e", lineHeight: 1.6 }}>
                     {selectedDispute.reason}
                   </div>
+
+                  <DisputeTermsBlock terms={selectedDispute.contractId?.legalTerms} type={selectedDispute.type} />
 
                   {selectedDispute.evidence?.length > 0 && (
                     <>

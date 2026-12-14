@@ -8,6 +8,8 @@ import { formatPrice } from "../../data/products";
 import contractService from "../../services/contract.service";
 import productService from "../../services/product.service";
 import Navbar from "../Navbar/Navbar";
+import LegalTermsEditor from "../LegalTermsEditor/LegalTermsEditor";
+import { summarizeTerms } from "../LegalTermsEditor/legalTerms.config";
 import "./ContractFlow.css";
 
 const STEPS = [
@@ -129,6 +131,7 @@ function ContractFlow() {
   const [customDeposit, setCustomDeposit] = useState("");
   const [customOnDelivery, setCustomOnDelivery] = useState("");
   const [riskSharingTerms, setRiskSharingTerms] = useState("");
+  const [legal, setLegal] = useState({ template: "balanced", terms: null, suggestion: null, rationale: null, source: null, warning: null });
   const [agreed, setAgreed] = useState({ terms: false, preon: false });
   const [showTermsModal, setShowTermsModal] = useState(null); // 'contract' | 'service'
 
@@ -222,6 +225,11 @@ function ContractFlow() {
         }
         if (riskSharingTerms) {
           contractData.riskSharingTerms = riskSharingTerms;
+        }
+        // Điều khoản pháp lý: gửi bản người dùng chốt + bản AI đề xuất (đã ký) để truy vết.
+        if (legal.terms) {
+          contractData.legalTerms = { ...legal.terms, template: legal.template };
+          if (legal.suggestion) contractData.aiSuggestion = legal.suggestion;
         }
         const result = await contractService.create(contractData);
         setCreatedContract(result.data?.contract || result.data);
@@ -463,6 +471,20 @@ function ContractFlow() {
                     </div>
                   )}
                 </div>
+
+                <LegalTermsEditor
+                  context={{
+                    productName: form.productName,
+                    quantity: requestedQuantity,
+                    unit: form.unit,
+                    pricePerUnit: parseFloat(form.pricePerUnit) || 0,
+                    totalValue: Math.round(totalValue),
+                    deliveryDate: form.deliveryDate || undefined,
+                    paymentTerms: form.paymentTerms,
+                  }}
+                  value={legal}
+                  onChange={setLegal}
+                />
               </div>
             )}
 
@@ -495,6 +517,16 @@ function ContractFlow() {
                     </>
                   )}
                   {riskSharingTerms && <div className="cf-summary-row"><span>Chia sẻ rủi ro:</span><strong>{riskSharingTerms}</strong></div>}
+
+                  {/* Legal terms summary */}
+                  {legal.terms && (
+                    <>
+                      <hr />
+                      {summarizeTerms(legal.terms).map(([k, v]) => (
+                        <div className="cf-summary-row" key={k}><span>{k}:</span><strong>{v}</strong></div>
+                      ))}
+                    </>
+                  )}
                 </div>
               </div>
             )}

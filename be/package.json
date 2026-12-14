@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "npx ts-node src/seed/products.seed.ts",
+    "seed:ai-samples": "npx ts-node src/seed/aiContractSamples.ts",
     "test": "jest",
     "lint": "eslint . --ext .ts",
     "format": "prettier --write \"src/**/*.ts\""
@@ -22,6 +23,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/compression": "^1.7.5",
     "@types/cookie-parser": "^1.4.10",
@@ -52,7 +54,8 @@
     "node-cron": "^4.2.1",
     "nodemailer": "^8.0.1",
     "pino": "^10.3.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

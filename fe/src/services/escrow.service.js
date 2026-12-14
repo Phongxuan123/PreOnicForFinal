@@ -109,12 +109,13 @@ const escrowService = {
   /**
    * Raise a dispute on a milestone
    */
-  raiseDispute: async (escrowId, milestoneStep, reason, evidence) => {
+  raiseDispute: async (escrowId, milestoneStep, reason, evidence, type) => {
     try {
       const response = await api.post(`/escrow/${escrowId}/dispute`, {
         milestoneStep,
         reason,
         evidence,
+        ...(type ? { type } : {}),
       });
       return response.data;
     } catch (error) {

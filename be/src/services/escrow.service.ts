@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Escrow, { IEscrow, IMilestone } from '../models/Escrow.model';
 import Contract, { IContract } from '../models/Contract.model';
-import Dispute, { IDispute } from '../models/Dispute.model';
+import Dispute, { DISPUTE_TYPES, DisputeType, IDispute } from '../models/Dispute.model';
 import User from '../models/User.model';
 import PaymentTransaction from '../models/PaymentTransaction.model';
 import { AppError } from '../middlewares/error.middleware';
@@ -484,8 +484,12 @@ export class EscrowService {
     userRole: 'farmer' | 'enterprise',
     milestoneStep: number,
     reason: string,
-    evidence: string[]
+    evidence: string[],
+    type?: string
   ): Promise<IDispute> {
+    if (type !== undefined && !(DISPUTE_TYPES as readonly string[]).includes(type)) {
+      throw new AppError('Loại khiếu nại không hợp lệ', 400);
+    }
     const escrow = await Escrow.findById(escrowId);
     if (!escrow) {
       throw new AppError('Escrow không tồn tại', 404);
@@ -527,6 +531,7 @@ export class EscrowService {
       contractId: escrow.contractId,
       escrowId: escrow._id,
       milestoneStep,
+      type: type as DisputeType | undefined,
       raisedBy: new mongoose.Types.ObjectId(userId),
       raisedByRole: userRole,
       againstUserId,

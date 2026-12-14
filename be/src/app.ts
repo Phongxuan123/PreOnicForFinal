@@ -19,6 +19,7 @@ import messagingRoutes from './routes/messaging.routes';
 import uploadRoutes from './routes/upload.routes';
 import paymentRoutes from './routes/payment.routes';
 import partnerRatingRoutes from './routes/partner-rating.routes';
+import aiRoutes from './routes/ai.routes';
 import adminRoutes from './routes/admin.routes';
 import campaignRoutes from './routes/campaign.routes';
 import { REQUEST_LIMITS } from './constants';
@@ -148,6 +149,7 @@ app.use(`${API_PREFIX}/messaging`, messagingRoutes);
 app.use(`${API_PREFIX}/upload`, uploadRoutes);
 app.use(`${API_PREFIX}/payment`, paymentRoutes);
 app.use(`${API_PREFIX}/partner-ratings`, partnerRatingRoutes);
+app.use(`${API_PREFIX}/ai`, aiRoutes);
 app.use(`${API_PREFIX}/admin`, adminRoutes);
 app.use(`${API_PREFIX}/campaigns`, campaignRoutes);
 

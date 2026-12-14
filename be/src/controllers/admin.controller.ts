@@ -308,7 +308,7 @@ export const getAllDisputes = asyncHandler(
 export const getDisputeDetail = asyncHandler(
   async (req: AuthRequest, res: Response, _next: NextFunction) => {
     const dispute = await Dispute.findById(req.params.id)
-      .populate('contractId', 'contractCode farmerName enterpriseName productName totalValue status')
+      .populate('contractId', 'contractCode farmerName enterpriseName productName totalValue status legalTerms')
       .populate('raisedBy', 'fullName email role phone')
       .populate('againstUserId', 'fullName email role phone');
 
