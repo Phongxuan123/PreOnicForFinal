@@ -74,8 +74,8 @@ export default function HopDongContent({ searchQuery = "" }) {
     .filter(c => statusFilter === "tatca" || c.status === statusFilter)
     .filter(c => !normalizedSearch ||
       c.contractCode?.toLowerCase().includes(normalizedSearch) ||
-      c.enterpriseId?.fullName?.toLowerCase().includes(normalizedSearch) ||
-      c.productId?.name?.toLowerCase().includes(normalizedSearch)
+      (c.enterpriseId?.fullName || c.enterpriseName)?.toLowerCase().includes(normalizedSearch) ||
+      (c.productId?.name || c.productName)?.toLowerCase().includes(normalizedSearch)
     );
 
   const handleReject = async () => {
@@ -143,8 +143,8 @@ export default function HopDongContent({ searchQuery = "" }) {
           />
         )}
         {filtered.map(c => {
-          const enterpriseName = c.enterpriseId?.fullName || "Doanh nghiệp";
-          const productName = c.productId?.name || "Nông sản";
+          const enterpriseName = c.enterpriseId?.fullName || c.enterpriseName || "Doanh nghiệp";
+          const productName = c.productId?.name || c.productName || "Nông sản";
           const isLoading = actionLoading === c._id;
           return (
             <div key={c._id} className="fd-order-card">
@@ -235,7 +235,7 @@ export default function HopDongContent({ searchQuery = "" }) {
             </div>
             <div style={{ padding: "20px 24px" }}>
               <p style={{ marginBottom: 12, color: "#374151", fontSize: "0.9rem" }}>
-                Bạn đang từ chối hợp đồng với <strong>{rejectModal.enterpriseId?.fullName}</strong>. Vui lòng cho biết lý do:
+                Bạn đang từ chối hợp đồng với <strong>{rejectModal.enterpriseId?.fullName || rejectModal.enterpriseName || "doanh nghiệp"}</strong>. Vui lòng cho biết lý do:
               </p>
               <textarea
                 value={rejectReason}

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { STORAGE_KEYS } from '../constants';
+import { rememberReturnPath } from '../utils/profile';
 
 export const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1';
 const AUTH_REDIRECT_PATH = '/auth';
@@ -76,6 +77,7 @@ api.interceptors.response.use(
       error.response?.data?.code === PROFILE_INCOMPLETE_CODE &&
       window.location.pathname !== PROFILE_REDIRECT_PATH
     ) {
+      rememberReturnPath();
       window.location.href = `${PROFILE_REDIRECT_PATH}?incomplete=1`;
     }
 

@@ -3,13 +3,15 @@ import { Container } from "react-bootstrap";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
-import { COMPANY, CONTRACT_STATUS, ROUTES } from "../../constants";
+import { COMPANY, ROUTES, getContractStatusMeta } from "../../constants";
 import { formatPrice } from "../../data/products";
 import contractService from "../../services/contract.service";
 import productService from "../../services/product.service";
 import Navbar from "../Navbar/Navbar";
 import LegalTermsEditor from "../LegalTermsEditor/LegalTermsEditor";
 import { summarizeTerms } from "../LegalTermsEditor/legalTerms.config";
+import { isProfileComplete } from "../../utils/profile";
+import ProfileIncompleteNotice from "../ProfileIncompleteNotice/ProfileIncompleteNotice";
 import "./ContractFlow.css";
 
 const STEPS = [
@@ -238,14 +240,16 @@ function ContractFlow() {
         if (result.data?.contract?._id || result.data?._id) {
           const contractId = result.data?.contract?._id || result.data?._id;
           try {
-            await contractService.sign(contractId);
+            const signRes = await contractService.sign(contractId);
+            const signed = signRes?.data?.contract || signRes?.data;
+            if (signed?._id) setCreatedContract(signed);
           } catch (signErr) {
             // Non-critical: contract was created, sign can be done later
             console.warn('Auto-sign failed:', signErr);
           }
         }
 
-        toast.success('Hợp đồng đã được tạo và ký thành công!');
+        toast.success('Đã tạo và ký hợp đồng. Đang chờ đối tác ký.');
         setCurrentStep(s => s + 1);
       } catch (err) {
         const msg = err?.message || err?.response?.data?.message || 'Tạo hợp đồng thất bại';
@@ -258,6 +262,11 @@ function ContractFlow() {
 
     if (currentStep < STEPS.length - 1) setCurrentStep(s => s + 1);
   };
+  // Trạng thái thật của hợp đồng (trước đây luôn hiện cứng "active").
+  const bothSigned = Boolean(createdContract?.signedByFarmer && createdContract?.signedByEnterprise);
+  const statusLabel = bothSigned
+    ? getContractStatusMeta(createdContract?.status).label
+    : (user?.role === "enterprise" ? "Chờ nông dân ký" : "Chờ doanh nghiệp ký");
   const prevStep = () => { if (currentStep > 0) setCurrentStep(s => s - 1); };
 
   return (
@@ -283,6 +292,9 @@ function ContractFlow() {
             ))}
           </div>
 
+          {!isProfileComplete(user) && currentStep < 4 ? (
+            <ProfileIncompleteNotice role={user?.role} action="tạo và ký hợp đồng" />
+          ) : (
           <div className="cf-body">
             {/* Step 0: Propose */}
             {currentStep === 0 && (
@@ -656,14 +668,15 @@ function ContractFlow() {
             {currentStep === 4 && (
               <div className="cf-card center">
                 <div className="cf-done-icon"><span className="done-check-icon" /></div>
-                <h3>Hợp đồng đã được ký thành công!</h3>
+                <h3>{bothSigned ? "Hợp đồng đã được hai bên ký!" : "Bạn đã ký hợp đồng thành công!"}</h3>
+                {!bothSigned && <p>Hợp đồng đang chờ đối tác ký. Bạn sẽ nhận được thông báo khi đối tác ký xong.</p>}
                 <p>Mã hợp đồng: <strong>{createdContract?.contractCode || `PRE-${new Date().getFullYear()}-XXXX`}</strong></p>
 
                 <div className="cf-done-summary">
                   <div><span>Sản phẩm:</span><strong>{form.productName}</strong></div>
                   <div><span>Giá trị:</span><strong>{formatPrice(createdContract?.totalValue || totalValue)}</strong></div>
                   <div><span>Phí {COMPANY.NAME}:</span><strong>{formatPrice(createdContract?.commission || commission)}</strong></div>
-                  <div><span>Trạng thái:</span><strong className="text-success">{CONTRACT_STATUS.ACTIVE}</strong></div>
+                  <div><span>Trạng thái:</span><strong className={bothSigned ? "text-success" : "text-warning"}>{statusLabel}</strong></div>
                 </div>
 
                 <div className="cf-done-actions">
@@ -687,6 +700,7 @@ function ContractFlow() {
               </div>
             )}
           </div>
+          )}
         </Container>
       </div>
     </>

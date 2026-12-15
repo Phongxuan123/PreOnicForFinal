@@ -10,6 +10,31 @@ const SEVERITY = {
 };
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
 
+// Tên field kỹ thuật (do AI trích dẫn) -> nhãn tiếng Việt cho người dùng.
+const SOURCE_LABELS = {
+  quantity: "Số lượng", unit: "Đơn vị", pricePerUnit: "Đơn giá", totalValue: "Tổng giá trị",
+  deliveryDate: "Ngày giao", depositType: "Đặt cọc", paymentTerms: "Thanh toán", notes: "Ghi chú",
+  productName: "Sản phẩm", commission: "Phí dịch vụ", insurance: "Bảo hiểm", riskSharingTerms: "Chia sẻ rủi ro",
+  legalTerms: "Điều khoản pháp lý", lateDelivery: "Giao hàng trễ", yieldShortfall: "Thiếu sản lượng",
+  qualityFailure: "Sai chất lượng", qualityIssue: "Sai chất lượng", unilateralWithdrawal: "Đơn phương rút lui",
+  forceMajeure: "Bất khả kháng", disputeResolution: "Giải quyết tranh chấp",
+};
+// "legalTerms.qualityIssue.standards" -> "Sai chất lượng"; field lạ thì bỏ qua.
+const labelSource = (src) => {
+  const parts = String(src).split(".").filter(Boolean);
+  const key = parts[0] === "legalTerms" ? parts[1] || "legalTerms" : parts[0];
+  return SOURCE_LABELS[key] || null;
+};
+// Phòng khi AI vẫn chèn tên field vào câu: bỏ cụm "(quantity, unit)" / "[legalTerms.x.y]".
+const isFieldToken = (t) => t.startsWith("legalTerms") || Boolean(SOURCE_LABELS[t.split(".")[0]]);
+const cleanText = (text) =>
+  String(text || "")
+    .replace(/\s*[[(]\s*([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)*)\s*[\])]/g, (m, inner) =>
+      inner.split(",").every((t) => isFieldToken(t.trim())) ? "" : m
+    )
+    .trim();
+const sourceText = (sources) => [...new Set((sources || []).map(labelSource).filter(Boolean))].join(", ");
+
 const riskLevel = (n) => (n >= 67 ? "high" : n >= 34 ? "medium" : "low");
 
 function RiskBar({ title, side }) {
@@ -75,15 +100,15 @@ export default function ContractAiPanel({ contractId }) {
 
       {data && tab === "summary" && (
         <div className="aip-result">
-          <p className="aip-overview">{data.overview}</p>
+          <p className="aip-overview">{cleanText(data.overview)}</p>
           {data.sections.map((s) => (
             <div key={s.key + s.title} className="aip-section">
               <h6>{s.title}</h6>
               <ul>
                 {s.points.map((p, i) => (
                   <li key={i}>
-                    {p.text}
-                    {p.sources?.length > 0 && <span className="aip-src"> ({p.sources.join(", ")})</span>}
+                    {cleanText(p.text)}
+                    {sourceText(p.sources) && <span className="aip-src"> ({sourceText(p.sources)})</span>}
                   </li>
                 ))}
               </ul>

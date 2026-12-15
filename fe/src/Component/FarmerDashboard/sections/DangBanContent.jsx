@@ -8,6 +8,8 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { useToast } from "../../../contexts/ToastContext";
 import { FILE_SIZE_LIMIT } from "../../../constants";
 import productService from "../../../services/product.service";
+import { isProfileComplete } from "../../../utils/profile";
+import ProfileIncompleteNotice from "../../ProfileIncompleteNotice/ProfileIncompleteNotice";
 
 export default function DangBanContent() {
   const { user } = useAuth();
@@ -143,6 +145,21 @@ export default function DangBanContent() {
   };
 
   const productDisplayName = [formData.cropType, formData.variety].filter(Boolean).join(" ") || "Tên sản phẩm";
+
+  if (!isProfileComplete(user)) {
+    return (
+      <>
+        <div className="fd-pg-header">
+          <div>
+            <div className="fd-breadcrumb"><span>Trang chủ</span><span className="fd-bc-arrow">›</span><span>Đăng bán nông sản</span></div>
+            <h2>Đăng ký Bán Nông sản Mới</h2>
+            <p className="fd-pg-subtitle">Điền thông tin để kết nối với nhà bao tiêu uy tín trên toàn quốc.</p>
+          </div>
+        </div>
+        <ProfileIncompleteNotice role="farmer" action="đăng bán nông sản" />
+      </>
+    );
+  }
 
   return (
     <>

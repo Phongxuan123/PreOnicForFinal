@@ -5,6 +5,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { ROUTES } from "../../constants";
 import authService from "../../services/auth.service";
 import { formatMoney } from "../../hooks/useApiData";
+import { isProfileComplete, popReturnPath } from "../../utils/profile";
 import "./Profile.css";
 
 function validate(form, isFarmer) {
@@ -22,14 +23,6 @@ function validate(form, isFarmer) {
   return errors;
 }
 
-// Kiểm tra hồ sơ đã đủ chưa — phải khớp logic isProfileComplete bên BE.
-function isProfileComplete(u) {
-  if (!u) return false;
-  if (!u.fullName || !u.phone || !u.province) return false;
-  if (u.role === 'farmer') return !!u.farmName;
-  if (u.role === 'enterprise') return !!u.companyName && !!u.taxCode;
-  return true;
-}
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
@@ -57,6 +50,14 @@ export default function Profile() {
           const u = res.data.user;
           setProfile(u);
           setForm({ fullName: u.fullName || "", phone: u.phone || "", address: u.address || "", province: u.province || "", farmName: u.farmName || "", farmSize: u.farmSize || "", companyName: u.companyName || "", taxCode: u.taxCode || "" });
+          // Dữ liệu user lưu trong trình duyệt có thể cũ (hồ sơ đã được bổ sung ở nơi khác):
+          // đồng bộ lại để các form không còn bị chặn nhầm. Chỉ gọi khi lệch để tránh vòng lặp.
+          if (isProfileComplete(u) && !isProfileComplete(user)) {
+            if (updateUser) updateUser(u);
+            // Bị chuyển sang vì dữ liệu cũ nhưng hồ sơ thật ra đã đủ → quay lại ngay.
+            const back = incompletePrompt ? popReturnPath() : null;
+            if (back) navigate(back, { replace: true });
+          }
         }
       } catch {
         if (user) {
@@ -66,7 +67,7 @@ export default function Profile() {
       }
     };
     loadProfile();
-  }, [user]);
+  }, [user, updateUser, incompletePrompt, navigate]);
 
   const data = profile || user || {};
   const isFarmer = data.role === "farmer";
@@ -82,6 +83,11 @@ export default function Profile() {
         setProfile(res.data.user);
         if (updateUser) updateUser(res.data.user);
         toast.success("Cập nhật hồ sơ thành công!");
+        // Bị đẩy sang đây vì hồ sơ thiếu → đủ rồi thì quay lại trang đang làm dở.
+        if (isProfileComplete(res.data.user)) {
+          const back = popReturnPath();
+          if (back) { navigate(back); return; }
+        }
       }
       setEditing(false);
     } catch {
