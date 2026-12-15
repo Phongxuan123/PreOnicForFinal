@@ -1,165 +1,76 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { Router, Request, Response } from 'express';
 import { protect } from '../middlewares/auth.middleware';
-import { AuthRequest } from '../types';
-import * as fs from 'fs';
-import * as path from 'path';
+import { v2 as cloudinary } from 'cloudinary';
 
 const router = Router();
+router.use(protect);
 
-// Create uploads directory if it doesn't exist
-const uploadsDir = path.join(__dirname, '../../uploads');
-
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Health check endpoint (no auth required)
-router.get('/health', (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: 'Upload service is running',
-    uploadsDir,
-  });
-});
-
-// Middleware to check authentication with detailed logging
-const uploadProtect = async (
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) => {
-  try {
-    console.log(
-      '[Upload Auth] Authorization header:',
-      req.headers.authorization ? 'Present' : 'Missing'
-    );
-    console.log('[Upload Auth] Request path:', req.path);
-    console.log('[Upload Auth] Request method:', req.method);
-
-    await protect(req, res, next);
-  } catch (err) {
-    console.error('[Upload Auth Error]', err);
-
-    res.status(500).json({
-      success: false,
-      message: 'Authentication middleware error',
-      error:
-        process.env.NODE_ENV === 'development'
-          ? err instanceof Error
-            ? err.message
-            : String(err)
-          : undefined,
+// Config lúc xử lý request (không phải lúc import) vì server.ts gọi dotenv.config()
+// sau khi import app, nên ở thời điểm import biến môi trường có thể chưa có.
+let configured = false;
+const ensureCloudinary = (): boolean => {
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) return false;
+  if (!configured) {
+    cloudinary.config({
+      cloud_name: CLOUDINARY_CLOUD_NAME,
+      api_key: CLOUDINARY_API_KEY,
+      api_secret: CLOUDINARY_API_SECRET,
     });
+    configured = true;
   }
+  return true;
 };
 
-router.use(uploadProtect);
-
-// POST /upload — handle file upload via base64 and save locally
-router.post('/', async (req: AuthRequest, res: Response): Promise<void> => {
+// POST /upload — nhận file base64, đẩy lên Cloudinary, trả về secure_url
+router.post('/', async (req: Request, res: Response): Promise<void> => {
   try {
-    console.log('[Upload] Request received');
-    console.log('[Upload] User:', req.user?.id);
-    console.log('[Upload] Body keys:', Object.keys(req.body));
-
     const { fileName, fileData, fileType } = req.body;
 
     if (!fileName || !fileData) {
-      console.log(
-        '[Upload] Validation failed: missing fileName or fileData'
-      );
-
-      res.status(400).json({
-        success: false,
-        message: 'fileName và fileData là bắt buộc',
-      });
-
+      res.status(400).json({ success: false, message: 'fileName và fileData là bắt buộc' });
       return;
     }
 
-    console.log(
-      '[Upload] Uploading file:',
-      fileName,
-      'Type:',
-      fileType,
-      'DataSize:',
-      fileData.length
-    );
-
-    const allowedTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'application/pdf',
-    ];
-
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     if (fileType && !allowedTypes.includes(fileType)) {
-      res.status(400).json({
-        success: false,
-        message: `Loại file không được hỗ trợ. Cho phép: ${allowedTypes.join(
-          ', '
-        )}`,
-      });
-
+      res.status(400).json({ success: false, message: 'Loại file không được hỗ trợ' });
       return;
     }
 
     const buffer = Buffer.from(fileData, 'base64');
-
     const maxSize = 5 * 1024 * 1024;
-
     if (buffer.length > maxSize) {
-      res.status(400).json({
-        success: false,
-        message: `File quá lớn (${(
-          buffer.length /
-          1024 /
-          1024
-        ).toFixed(2)}MB / 5MB tối đa)`,
-      });
-
+      res.status(400).json({ success: false, message: 'File quá lớn (tối đa 5MB)' });
       return;
     }
 
-    // Generate unique filename
-    const timestamp = Date.now();
-    const randomStr = Math.random().toString(36).substring(2, 8);
-    const ext = path.extname(fileName) || '.jpg';
+    if (!ensureCloudinary()) {
+      res.status(503).json({ success: false, message: 'Dịch vụ lưu ảnh chưa được cấu hình' });
+      return;
+    }
 
-    const uniqueFileName = `${timestamp}_${randomStr}${ext}`;
-    const filePath = path.join(uploadsDir, uniqueFileName);
+    const resourceType = fileType === 'application/pdf' ? 'raw' : 'image';
+    const dataUri = `data:${fileType || 'image/jpeg'};base64,${fileData}`;
 
-    // Save file
-    fs.writeFileSync(filePath, buffer);
-
-    console.log(
-      '[Upload] File saved successfully:',
-      uniqueFileName,
-      'Size:',
-      buffer.length
-    );
+    const result = await cloudinary.uploader.upload(dataUri, {
+      folder: 'preonic',
+      resource_type: resourceType,
+      use_filename: false,
+      unique_filename: true,
+    });
 
     res.status(201).json({
       success: true,
       data: {
-        url: `/uploads/${uniqueFileName}`,
+        url: result.secure_url,
         originalName: fileName,
         size: buffer.length,
       },
     });
   } catch (err) {
-    console.error('[Upload Error]', err);
-
-    res.status(500).json({
-      success: false,
-      message: 'Upload failed',
-      error:
-        process.env.NODE_ENV === 'development'
-          ? err instanceof Error
-            ? err.message
-            : String(err)
-          : undefined,
-    });
+    console.error('[Upload Error]', err instanceof Error ? err.message : err);
+    res.status(500).json({ success: false, message: 'Lỗi tải file lên' });
   }
 });
 
